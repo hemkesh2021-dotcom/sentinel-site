@@ -3,26 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sentinel v2 — One observation becomes local evidence</title>
-<meta name="description" content="An experimental, open-source edge monitoring project. One camera, local detection and tracking, and an incident record you can inspect. Built for NVIDIA Jetson.">
+<!--release:head-->
+<title>Sentinel v2 · Beta 2 · Open-source prerelease</title>
+<meta name="description" content="Sentinel v2 Beta 2: open-source, local-first monitoring for one camera and one NVIDIA Jetson. Try the scripted demos in your browser, or get the tester prerelease.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sentinel v2">
+<meta property="og:url" content="https://hemkesh2021-dotcom.github.io/sentinel-site/">
+<meta property="og:title" content="Sentinel v2 · Beta 2 · Open-source prerelease">
+<meta property="og:description" content="See why the doorway triggered an incident. One camera, one Jetson and a record you can inspect. Beta 2 is out as a tester prerelease.">
+<meta property="og:image" content="https://hemkesh2021-dotcom.github.io/sentinel-site/posters/social-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A drawn courtyard. A person stands on a marked patch of floor by a door, and a mark shows the point the rule checks.">
+<meta name="twitter:card" content="summary_large_image">
+<!--/release:head-->
 <meta name="theme-color" content="#080d0d">
+<script>(function (r) { r.classList.add("js"); try { if (localStorage.getItem("sentinel-site-theme") === "light") r.dataset.look = "light"; } catch (e) { /* storage is off: the page is dark */ } })(document.documentElement);</script>
 <link rel="stylesheet" href="assets/fonts.css">
-<link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/track-replay.css">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/beta2.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-out" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="9" r="1.7" fill="currentColor"/></symbol>
+  <symbol id="i-in" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.2" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.7"/><path d="M9 2.8a6.2 6.2 0 1 1-6.2 6.2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="i-case" viewBox="0 0 18 18"><path d="M9 1.6 16.4 9 9 16.4 1.6 9Z" fill="currentColor"/></symbol>
+  <symbol id="i-lost" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-dasharray="2.4 2.5"/><path d="m6.9 6.9 4.2 4.2m0-4.2-4.2 4.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-frame" viewBox="0 0 18 18"><path d="M2 6V3h4M12 3h4v3M16 12v3h-4M6 15H2v-3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="9" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-records" viewBox="0 0 18 18"><path d="M3 4.5h12M3 9h12M3 13.5h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-system" viewBox="0 0 18 18"><path d="M2.5 5h13M2.5 13h13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="6.4" cy="5" r="2.3" fill="currentColor"/><circle cx="11.6" cy="13" r="2.3" fill="currentColor"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 18 18"><path d="M9 2 16.6 15.4H1.4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 7v3.6M9 12.9v.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.4v2M10 15.6v2M2.4 10h2M15.6 10h2M4.6 4.6 6 6M14 14l1.4 1.4M15.4 4.6 14 6M6 14l-1.4 1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 20 20"><path d="M16.4 11.9A6.9 6.9 0 0 1 8.1 3.6a6.9 6.9 0 1 0 8.3 8.3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-move" viewBox="0 0 20 20"><path d="M10 2.5v15M2.5 10h15M10 2.5 7.8 4.9M10 2.5l2.2 2.4M10 17.5l-2.2-2.4M10 17.5l2.2-2.4M2.5 10l2.4-2.2M2.5 10l2.4 2.2M17.5 10l-2.4-2.2M17.5 10l-2.4 2.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
 <header class="top" id="top-bar">
   <a class="mark" href="#top" aria-label="Sentinel v2, back to top"><span class="mark-dot" aria-hidden="true"></span>SENTINEL<sup>v2</sup></a>
   <nav class="top-nav" aria-label="Sections">
-    <a href="#system">System</a>
-    <a href="#dashboard">Dashboard</a>
-    <a href="#evidence">Evidence</a>
+    <a href="#whats-new">What’s new</a>
+    <a href="#doorway">Demo</a>
+    <a href="#system">How it works</a>
     <a href="#hardware">Hardware</a>
-    <a href="#project">Project</a>
+    <a href="#install">Install</a>
   </nav>
+  <div class="look needs-js" role="group" aria-label="Appearance">
+    <button type="button" data-look-choice="dark" aria-pressed="true" aria-label="Dark appearance" title="Dark"><svg aria-hidden="true"><use href="#i-moon"/></svg></button>
+    <button type="button" data-look-choice="light" aria-pressed="false" aria-label="Light appearance" title="Light"><svg aria-hidden="true"><use href="#i-sun"/></svg></button>
+  </div>
   <a class="top-source" href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance" target="_blank" rel="noopener">Source <span aria-hidden="true">↗</span></a>
+  <details class="menu" id="menu">
+    <summary>Menu</summary>
+    <div class="menu-sheet">
+      <nav aria-label="Sections, menu">
+        <a href="#whats-new">What’s new</a>
+        <a href="#doorway">Demo</a>
+        <a href="#system">How it works</a>
+        <a href="#hardware">Hardware</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance" target="_blank" rel="noopener">Source <span aria-hidden="true">↗</span></a>
+      </nav>
+      <div class="look look-wide needs-js" role="group" aria-label="Appearance">
+        <button type="button" data-look-choice="dark" aria-pressed="true">Dark</button>
+        <button type="button" data-look-choice="light" aria-pressed="false">Light</button>
+      </div>
+    </div>
+  </details>
 </header>
 
 <main id="main">
@@ -30,102 +79,288 @@
   <!-- ============================================================ opening -->
   <section class="hero" id="top">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Experimental beta<span class="hero-context"> · local-first edge monitoring</span></p>
-      <h1>One observation becomes <em>local evidence.</em></h1>
-      <p class="lede">Sentinel follows people through one camera. An NVIDIA Jetson checks zone rules and stores incidents locally.</p>
+      <p class="eyebrow"><span class="pulse" aria-hidden="true"></span><!--release:hero-eyebrow--><span><span class="eb-name">Sentinel v2 · </span>Beta 2 · <span style="white-space:nowrap">Open-source</span> prerelease</span><!--/release:hero-eyebrow--></p>
+      <h1>See <em>why</em> the doorway triggered an incident.</h1>
+      <p class="lede">Draw a zone on one camera view. A Jetson tracks movement, checks your rule and keeps the incident on the device. Open the record to see what triggered it.</p>
       <div class="actions">
-        <a class="btn btn-solid" href="#dashboard">Try the dashboard <span aria-hidden="true">↓</span></a>
-        <a class="btn hero-release" href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/releases/tag/v2.0.0-beta.1" target="_blank" rel="noopener">v2.0.0-beta.1 <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-solid" href="#doorway">Try the demo <span aria-hidden="true">↓</span></a>
+        <!--release:hero-secondary--><a class="btn" href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/releases/tag/v2.0.0-beta.2" target="_blank" rel="noopener">Get Beta 2 <span aria-hidden="true">↗</span></a><!--/release:hero-secondary-->
       </div>
+      <div class="compat mono">One <details class="term"><summary>RTSP</summary><span class="term-is">RTSP is the standard way a network camera sends live video over your own network.</span></details> stream · NVIDIA Jetson · No enrollment required for core monitoring</div>
     </div>
     <figure class="plate hero-plate" id="hero-plate">
-      <div class="plate-head mono"><span>Field study / 001</span><span>Courtyard · cam 01</span></div>
+      <div class="plate-head mono"><span>Field study / 001</span><span>Scripted courtyard · No camera connected</span></div>
       <div class="plate-frame">
-        <canvas id="hero-canvas" width="960" height="540" role="img" aria-label="A courtyard drawn in dots and lines, seen from above. People walk in through a gate and are marked as tracked people; a marked zone lights up when one steps into it."></canvas>
+        <noscript><img src="posters/courtyard.jpg" width="1280" height="720" alt="A courtyard drawn in dots and lines, seen from above. A person stands on a marked patch of floor in front of a side door; a ring marks the point the rule checks."></noscript>
+        <canvas class="needs-js" id="hero-canvas" width="960" height="540" role="img" aria-label="A courtyard drawn in dots and lines, seen from above. A person comes in through a gate and steps onto Zone A, a marked patch of floor in front of a side door. A ring at the checked point fills for one second, and a case opens."></canvas>
         <i class="tick tl"></i><i class="tick tr"></i><i class="tick bl"></i><i class="tick br"></i>
       </div>
       <figcaption>
-        <p class="event-line mono" id="hero-event" aria-live="off"><b>07.0 s</b><span>Followed as track 73</span></p>
-        <div class="loop-bar" aria-hidden="true"><i id="hero-bar"></i></div>
-        <p class="honest mono">Synthetic sample · a scripted loop drawn in your browser · no camera connected</p>
+        <p class="event-line mono needs-js" id="hero-event" aria-live="off"><b>07.0 s</b><span>Followed as track 73</span></p>
+        <div class="loop-bar needs-js" aria-hidden="true"><i id="hero-bar"></i></div>
+        <dl class="story" id="hero-story">
+          <div data-on="1"><dt class="mono">Place</dt><dd>Zone A, by the door</dd></div>
+          <div data-on="0"><dt class="mono">Rule</dt><dd data-long="Inside for one second"><span id="hero-rule">Inside for one second</span></dd></div>
+          <div data-on="0"><dt class="mono">Case</dt><dd data-long="Opened at 15.13 s"><span id="hero-case">Opens at 15.13 s</span></dd></div>
+          <div data-on="0"><dt class="mono">Review</dt><dd><a href="#evidence">See the record <span aria-hidden="true">↓</span></a></dd></div>
+        </dl>
       </figcaption>
     </figure>
-    <a class="scroll-cue mono" href="#system">Follow the frame <span aria-hidden="true">↓</span></a>
+    <a class="scroll-cue mono" href="#whats-new">Follow the frame <span aria-hidden="true">↓</span></a>
   </section>
 
-  <!-- ============================================================ 01 the system -->
-  <section class="system" id="system">
+  <!-- ============================================================ what's new -->
+  <section class="news" id="whats-new">
+    <!--release:news-head-->
+<div class="sec-head">
+  <p class="kicker mono">Beta 2 · v2.0.0-beta.2</p>
+  <h2>What’s new in Beta 2.</h2>
+  <p class="sub">Beta 1 already had a dashboard and an experimental chat. Beta 2 adds better ways to set them up, review what happened and check what’s supported.</p>
+</div>
+<!--/release:news-head-->
+    <ul class="news-list">
+      <li><a href="#doorway">
+        <svg class="glyph" viewBox="0 0 64 48" aria-hidden="true"><path class="g-soft" d="M22 4h20v26M22 4v26"/><path class="g-zone" d="M13 42h38L43 26H21Z"/><rect class="g-node" x="10.5" y="39.5" width="5" height="5"/><rect class="g-node" x="48.500" y="39.500" width="5" height="5"/><rect class="g-node" x="40.5" y="23.5" width="5" height="5"/><rect class="g-node" x="18.5" y="23.5" width="5" height="5"/><circle class="g-dot" cx="32" cy="34" r="2.6"/></svg>
+        <b>Draw a doorway</b><small>Place the boundary on the floor. See which point on the tracked person the rule checks.</small><i aria-hidden="true">↓</i></a></li>
+      <li><a href="#evidence">
+        <svg class="glyph" viewBox="0 0 64 48" aria-hidden="true"><path class="g-soft" d="M4 30h56"/><path class="g-bar" d="M8 24h20"/><path class="g-gap" d="M31 24h10"/><path class="g-bar" d="M44 24h12"/><path class="g-soft" d="M8 18v12M28 18v12M44 18v12"/><circle class="g-ring" cx="36" cy="12" r="4.500"/></svg>
+        <b>Understand a visit</b><small>See what was observed, what can be counted and where tracking became uncertain.</small><i aria-hidden="true">↓</i></a></li>
+      <li><a href="#visual-chat">
+        <svg class="glyph" viewBox="0 0 64 48" aria-hidden="true"><path class="g-soft" d="M6 14V8h8M34 8h8v6M42 28v6h-8M14 34H6v-6"/><path class="g-zone" d="M26 16h10v10H26Z"/><path class="g-bar" d="M48 20h10M48 27h7"/><path class="g-soft" d="M48 38h10"/></svg>
+        <b>Ask about the scene</b><small>Ask about a picture or check what the incident record actually says.</small><i aria-hidden="true">↓</i></a></li>
+      <li><a href="#install">
+        <svg class="glyph" viewBox="0 0 64 48" aria-hidden="true"><path class="g-fill" d="M12 32h40l-6 8H18Z"/><path class="g-soft" d="M12 22h40l-6 6H18ZM12 12h40l-6 6H18Z"/></svg>
+        <b>Choose a setup</b><small>Start with tracking alone, or explore two optional visual-chat configurations.</small><i aria-hidden="true">↓</i></a></li>
+    </ul>
+    <details class="drawer" id="from-beta-1">
+      <summary><span>Coming from Beta 1?</span></summary>
+      <div class="drawer-body">
+        <dl class="moves">
+          <div><dt>From a configuration file to a visual check</dt><dd>The editor draws the active boundary and the exact point the rule uses. You can adjust a draft and save it for the next launch. An optional diagnostic shows why a point counted, or why a hold was reset.</dd></div>
+          <div><dt>From a case total to a traceable opening</dt><dd>On a busy incident page, new observations don’t replace the first one. Gaps are measured in frame time. A track that disappears doesn’t prove that someone left, so a case keeps measured stays, confirmed exits and uncertain returns apart.</dd></div>
+          <div><dt>From one session to earlier records</dt><dd>You can reopen earlier cases from the history they belong to. The active session stays separate from earlier ones, which are read-only. A copy made before an upgrade helps preserve older records. <a href="#recovery">Its limits are explained here.</a></dd></div>
+          <div><dt>From a fixed chat label to a check of the actual setup</dt><dd>The dashboard says whether the running chat setup is supported, supported by extension or experimental. The label changes only when the running setup and its approvals allow it. The face-recognition notice stays independent.</dd></div>
+        </dl>
+        <!--release:upgrade-note-->
+<p class="upgrade">Beta 1 was tester package revision 9. Beta 2 is revision 10. Use a separate test folder, keep your existing configuration and records, and follow the <a href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/blob/v2.0.0-beta.2/packaging/beta-install/QUICKSTART.md" target="_blank" rel="noopener">Beta 2 guide</a>.</p>
+<!--/release:upgrade-note-->
+      </div>
+    </details>
+  </section>
+
+  <!-- ============================================================ the doorway walkthrough -->
+  <section class="door" id="doorway">
     <div class="sec-head">
-      <p class="kicker mono">01 — What it is</p>
-      <h2>A frame, a rule, a record.</h2>
-      <p class="sub">A camera captures what happened. Sentinel connects the observation, the rule and the evidence on the hardware beside it.</p>
+      <p class="kicker mono">Beta 2 walkthrough · Simulated</p>
+      <h2>Draw the doorway. <em>Watch the rule decide.</em></h2>
+      <p class="sub">A zone is a patch of floor you mark on the picture. The rule checks one point against it: the bottom center of the person’s box. When that point stays inside for one second, a case opens.</p>
+    </div>
+
+    <div class="dw needs-js" id="dw" data-mode="live" data-phase="none">
+      <div class="dw-bar">
+        <div class="chips" id="dw-passes" role="group" aria-label="Choose a pass">
+          <button type="button" class="chip" data-pass="past" aria-pressed="false">Walk past</button>
+          <button type="button" class="chip" data-pass="inside" aria-pressed="true">Step inside</button>
+          <button type="button" class="chip" data-pass="lost" aria-pressed="false">Lose sight of the track</button>
+        </div>
+        <p class="dw-note" id="dw-note"></p>
+      </div>
+      <div class="dw-grid">
+        <div class="dw-main">
+          <figure class="plate dw-plate">
+            <div class="plate-head mono"><span id="dw-mode">Live demo</span><span id="dw-clock">Source time 00.00 s</span></div>
+            <div class="plate-frame dw-stage" id="dw-stage">
+              <canvas id="dw-canvas" width="960" height="540" role="img" aria-label="A doorway drawn in dots and lines, with a marked zone on the floor inside it."></canvas>
+              <div class="dw-over" id="dw-over"><span class="dw-tag" id="dw-tag" aria-hidden="true" hidden>Point checked by the rule</span></div>
+              <canvas class="dw-loupe" id="dw-loupe" width="288" height="288" aria-hidden="true" hidden></canvas>
+              <p class="dw-flash mono" id="dw-flash" hidden>Restarting the simulation</p>
+              <i class="tick tl"></i><i class="tick tr"></i><i class="tick bl"></i><i class="tick br"></i>
+            </div>
+          </figure>
+          <div class="dw-transport">
+            <button class="icon-btn" id="dw-play" type="button" aria-label="Pause the pass"><span class="ico-pause" aria-hidden="true"></span><span class="icon-btn-t">Pause</span></button>
+            <div class="tape-track">
+              <div class="tape-spans" id="dw-spans" aria-hidden="true"></div>
+              <input class="tape-range" id="dw-range" type="range" min="0" max="11" step="0.0666667" value="0" aria-label="Source time in this pass, in seconds">
+            </div>
+          </div>
+          <div class="dw-tools" id="dw-tools">
+            <div class="dw-tool-row" data-when="live" role="group" aria-label="Zone">
+              <button type="button" class="btn btn-key" id="dw-hold">Hold the picture</button>
+              <button type="button" class="btn" id="dw-line" aria-pressed="false">Threshold line</button>
+              <button type="button" class="btn btn-quiet" id="dw-reset">Reset demo</button>
+            </div>
+            <div class="dw-tool-row" data-when="held" role="group" aria-label="Edit the zone">
+              <button type="button" class="btn" id="dw-draw">Draw a zone</button>
+              <button type="button" class="btn" id="dw-box">Add a box</button>
+              <button type="button" class="btn" id="dw-zoom">Zoom in</button>
+              <button type="button" class="btn btn-key" id="dw-save">Save for next launch</button>
+              <button type="button" class="btn btn-quiet" id="dw-live">Return to live demo</button>
+            </div>
+            <p class="dw-say" id="dw-say" role="status"></p>
+          </div>
+          <div class="dw-slots">
+            <div class="slot" data-slot="active"><p class="mono">Active now</p><p class="slot-v" id="dw-active">Doorway · 4 corners</p></div>
+            <div class="slot" data-slot="saved"><p class="mono">Saved for next launch</p><p class="slot-v" id="dw-saved">Nothing saved</p><button type="button" class="btn" id="dw-restart" disabled>Simulate restart</button></div>
+          </div>
+        </div>
+        <ol class="chain dw-chain" id="dw-chain">
+          <li data-step="place"><p class="mono chain-n">Place</p><p class="dw-h" id="dw-place">Doorway</p><p id="dw-place-note">The active zone, drawn on the floor of the picture.</p></li>
+          <li data-step="rule"><p class="mono chain-n">Rule</p>
+            <ul class="states" id="dw-states" aria-label="What the rule makes of the point">
+              <li data-state="outside"><svg aria-hidden="true"><use href="#i-out"/></svg><span>Outside</span></li>
+              <li data-state="inside"><svg aria-hidden="true"><use href="#i-in"/></svg><span>Inside · waiting for the rule</span><span class="states-n mono" id="dw-dwell" aria-hidden="true"></span></li>
+              <li data-state="case"><svg aria-hidden="true"><use href="#i-case"/></svg><span>Case opened</span></li>
+              <li data-state="lost"><svg aria-hidden="true"><use href="#i-lost"/></svg><span>Track lost</span></li>
+            </ul>
+            <p id="dw-rule" role="status">Nobody is in view.</p></li>
+          <li data-step="case"><p class="mono chain-n">Case</p><p class="dw-h" id="dw-case">No case</p><p id="dw-case-note">Nothing has met the rule in this pass.</p>
+            <details class="more" id="dw-details" hidden><summary>View incident details</summary><dl class="facts" id="dw-facts"></dl></details></li>
+          <li data-step="review"><p class="mono chain-n">Review</p><p class="dw-h" id="dw-visit">No visit recorded</p><p id="dw-count">Different people: unknown</p></li>
+        </ol>
+        <div class="dw-preview" id="dw-preview" hidden>
+          <p class="mono">With this draft</p>
+          <ul id="dw-outcomes"></ul>
+          <p class="hint">Select a corner, then use the arrow keys. Hold Shift for larger steps. The middle handle moves the whole zone.</p>
+        </div>
+      </div>
+    </div>
+    <noscript>
+      <figure class="plate door-still"><div class="plate-frame"><img src="posters/doorway.jpg" width="1280" height="720" alt="A person stands in a doorway, inside a marked patch of floor. A mark at the bottom center of the box around them shows the point the rule checks."></div>
+      <figcaption class="honest">The walkthrough needs JavaScript. The three passes it shows are described below.</figcaption></figure>
+    </noscript>
+
+    <div class="door-words">
+      <ul class="passes-said">
+        <li><b>Walk past.</b> The person’s box covers the starting zone, but the point stays in front of it. No case opens.</li>
+        <li><b>Step inside.</b> The point stays inside for one second. One case opens, and the exit is seen.</li>
+        <li><b>Lose sight of the track.</b> The case is open when the wall hides the person. Someone comes back into view later. The return stays uncertain.</li>
+      </ul>
+      <details class="drawer" id="counting">
+        <summary><span>How visits are counted</span></summary>
+        <div class="drawer-body two">
+          <p>A presence is one tracked stay that met the rule. Several presences can be parts of the same visit, so two of them read “At least one visit”, with “One return uncertain” when the track was lost in between. The number of different people stays unknown.</p>
+          <p>Stepping out for less than a second doesn’t end a stay. After that, a point seen outside is a confirmed exit. A track that was lost isn’t.</p>
+          <p>The checked point is a geometric estimate taken from the box. It isn’t a detected foot. An optional threshold line adds confirmed crossings, inward or outward. A crossing never opens a case or sends an alert.</p>
+        </div>
+      </details>
+      <p class="honest">This walkthrough is a simulation in your browser. It isn’t connected to a camera or a device. What you draw stays in this page’s memory and is gone when you leave. The Track 73 replay never changes.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ how it works -->
+  <section class="system" id="system">
+    <div class="system-flow">
+    <div class="sec-head">
+      <p class="kicker mono">How it works</p>
+      <h2>A&nbsp;frame, a&nbsp;rule, a&nbsp;record.</h2>
+      <p class="sub">One camera stream goes in. The Jetson beside it finds people, follows them, checks your rule and writes down what met it.</p>
     </div>
     <ol class="chain" id="chain">
-      <li data-step="source">
-        <span class="chain-n mono">01</span>
-        <h3>Start with the source.</h3>
-        <p>One RTSP stream enters the local pipeline. Every observation carries its frame's source time, the boot and the stream epoch, so a stale or mismatched result never drives a current decision.</p>
-        <span class="chain-tag mono">RTSP → stamped frames</span>
+      <li data-step="capture">
+        <h3>Capture</h3>
+        <p>One RTSP stream feeds a buffer of stamped frames. Each frame keeps its source time, so a stale picture can’t pass for a current one.</p>
+        <span class="chain-tag mono">One stream → stamped frames</span>
       </li>
       <li data-step="track">
-        <span class="chain-n mono">02</span>
-        <h3>Follow what moves.</h3>
-        <p>People are detected and followed as tracks across frames, on the Jetson. Empty, fresh, stale and offline states are published explicitly rather than guessed.</p>
-        <span class="chain-tag mono">Detect + track · on device</span>
+        <h3>Track</h3>
+        <p>The Jetson detects people and gives each one a temporary track number. The number follows a person from frame to frame. It says nothing about who they are.</p>
+        <span class="chain-tag mono">Detect and follow · on the Jetson</span>
       </li>
       <li data-step="rule">
-        <span class="chain-n mono">03</span>
-        <h3>Apply the rule.</h3>
-        <p>Zone rules decide what counts as an event. When one does, an incident opens in a local SQLite database, and alerts leave through a restart-safe outbox.</p>
-        <span class="chain-tag mono">Zone rules → SQLite incident</span>
+        <h3>Apply a rule</h3>
+        <p>The rule checks one point against the zone you drew. When the point has stayed inside for long enough, the rule is met.</p>
+        <span class="chain-tag mono">Point in zone → long enough</span>
       </li>
       <li data-step="review">
-        <span class="chain-n mono">04</span>
-        <h3>Review it where it lives.</h3>
-        <p>A dashboard on the device's loopback address shows the live picture, the incidents and their context. You reach it through an SSH tunnel.</p>
-        <span class="chain-tag mono">127.0.0.1 · SSH tunnel</span>
+        <h3>Review</h3>
+        <p>A case opens in a local SQLite database, with the observation that opened it. You read it on a dashboard served by the Jetson itself, through an SSH tunnel.</p>
+        <span class="chain-tag mono">Case → local database</span>
       </li>
     </ol>
-    <aside class="lanes">
-      <p class="mono lanes-h">Optional lanes · experimental</p>
-      <p>Face recognition and questions answered by a local vision-language model exist as optional lanes. Neither has passed admission for normal use; they run in guarded validation runs only.</p>
-      <p>External alerts through Telegram are off by default. Turning them on is a separate, deliberate choice.</p>
-    </aside>
+    <div class="branches">
+      <p class="mono branches-h">Optional branches</p>
+      <div class="branch"><h3>Scene interpretation</h3><p>A local vision-language model (VLM), which can describe a picture in words, comments on a frame or answers a question about it. Its answers are advice. It can miss things and it can be wrong.</p></div>
+      <div class="branch"><h3>Face matching <span class="flag">Experimental</span></h3><p>Compares a visible face with people who agreed to be enrolled. It adds context to a case. It can’t grant or deny access.</p></div>
+      <p class="branches-f">Neither one is needed for a zone to open a case.</p>
+    </div>
+    </div>
+    <div class="drawers">
+      <details class="drawer">
+        <summary><span>What runs on the Jetson</span></summary>
+        <div class="drawer-body two">
+          <p>People are detected with YOLOv8n, running through TensorRT, and followed from frame to frame with ByteTrack. Zones can be any simple outline, with a minimum stay and an optional schedule. All of this keeps working without a scene model.</p>
+          <p>The optional scene model is LFM3-VL-2B, served by llama.cpp on the Jetson’s GPU. Automatic scene checks and visual chat share it, and monitoring goes first. It answers one question at a time, of up to 300 characters.</p>
+          <p>Fresh, stale, offline and empty mean different things here. A stretch without reliable video can’t show that nobody was there. A detector failure is reported separately from an empty scene, a lost stream or a paused preview.</p>
+          <p>The command is <code>sentinel</code>, and the current code is in <code>src/sentinel/</code>. It’s a packaged rewrite. The older v1 scripts and setup notes in the repository are historical.</p>
+        </div>
+      </details>
+      <details class="drawer">
+        <summary><span>Doorway editing and incident history</span></summary>
+        <div class="drawer-body two">
+          <p>You can hold a frame, draw a zone or add a box, move corners or the whole zone, type numbers, and nudge with the keyboard. Recently measured points can help you judge the framing. They are samples of positions, not a count of people.</p>
+          <p>Zones are optional, and a saved draft takes effect at the next launch. If <code>live.zones.json</code> exists, it’s used instead of the <code>zones:</code> list in <code>live.yaml</code>. Changing a zone can change the rule’s revision. Sentinel never moves the camera or picks a new boundary for you.</p>
+          <p>Each case names the run it came from and keeps the observation that opened it. “Earlier runs” is read-only and shows the history it belongs to. Monitoring cases and validation cases stay separate.</p>
+        </div>
+      </details>
+      <details class="drawer">
+        <summary><span>Face recognition and retention</span><span class="flag">Experimental</span></summary>
+        <div class="drawer-body two">
+          <p>Faces are found with YuNet and compared with Facenet512 through DeepFace. The enrolled gallery is sealed with a passphrase. Face data is sensitive: enroll only people who have agreed, and know that you can revoke and purge an enrollment.</p>
+          <p>Under the default rules, two clear matching observations establish a name. With track-once on, that name can follow the same unbroken, unambiguous track without comparing its face again. One frame is never enough.</p>
+          <p>“Known · current match”, “Known · retained” and “Unresolved” are different states. Looking away doesn’t have to end a valid track. A lost or ambiguous track, a reused number, a change of stream or framing, or a change to the enrollment can clear the name until there’s fresh evidence.</p>
+          <p>Goals for Beta 3 include measuring false matches and misses, people crossing, occlusion, track loss and reuse, and revocation. They have no date and no promised result.</p>
+        </div>
+      </details>
+      <details class="drawer" id="recovery">
+        <summary><span>Data, recovery and notifications</span></summary>
+        <div class="drawer-body two">
+          <p>Cases are stored in SQLite on the device. Notifications go through a durable outbox that tracks delivery and retries. The tester configuration turns off both snapshots and external notifications. If you enable a channel such as Telegram, the details you choose are sent to that service.</p>
+          <p>If the database can’t be written for a while, a bounded queue for that run keeps committed observations. A later launch of the same kind can replay them into the original run with their original times. It can’t rebuild a lost image or resend an alert. A full disk, read-only storage or a full queue can still lose observations, and the dashboard reports what is waiting and what was dropped.</p>
+          <p>Before Sentinel changes a supported older incident database, it makes a copy, checks it, and stops if the check fails. That copy doesn’t contain anything recorded later, and there’s no one-click way back. An ordinary launch of the package starts with a fresh database for that run.</p>
+        </div>
+      </details>
+    </div>
   </section>
 
-  <!-- ============================================================ 02 the dashboard -->
+  <!-- ============================================================ the dashboard -->
   <section class="practice" id="dashboard">
     <div class="sec-head">
-      <p class="kicker mono">02 — In practice</p>
+      <p class="kicker mono"><!--release:demo-label-->Dashboard demo · Beta 1 interface · Synthetic data<!--/release:demo-label--></p>
       <h2>Not a screenshot. <em>The dashboard, running.</em></h2>
-      <p class="sub">This is the beta dashboard's own interface, driven by the scripted courtyard above instead of a device. Click through it, ask it something, or steer the scene.</p>
+      <!--release:demo-sub-->
+<p class="sub">This is the Beta 1 dashboard’s own interface, driven by the scripted courtyard instead of a device. Open the first case, ask it something, or steer the scene.</p>
+<!--/release:demo-sub-->
     </div>
 
-    <div class="deck" id="deck" data-state="loading">
+    <div class="deck needs-js" id="deck" data-state="loading">
       <div class="deck-bar">
         <div class="deck-group" role="group" aria-label="Jump to a moment in the scene">
           <span class="deck-label mono">Scene</span>
           <div class="chips" id="deck-scenarios"></div>
         </div>
         <div class="deck-group deck-right">
-          <button class="icon-btn" id="deck-play" type="button" aria-pressed="true" aria-label="Pause the scene"><span class="ico-pause" aria-hidden="true"></span><span class="icon-btn-t">Pause</span></button>
-          <div class="seg" role="group" aria-label="Dashboard appearance" id="deck-theme">
+          <button class="icon-btn" id="deck-play" type="button" aria-label="Pause the scene"><span class="ico-pause" aria-hidden="true"></span><span class="icon-btn-t">Pause</span></button>
+          <button class="icon-btn" id="deck-case" type="button">Open the first case</button>
+          <div class="seg" role="group" aria-label="Demo appearance" id="deck-theme">
             <button type="button" data-theme="dark" aria-pressed="true">Dark</button>
             <button type="button" data-theme="light" aria-pressed="false">Light</button>
           </div>
-          <a class="icon-btn" id="deck-open" href="dashboard.html" target="_blank" rel="noopener" aria-label="Open the dashboard in its own tab">Open <span aria-hidden="true">↗</span></a>
+          <a class="icon-btn" id="deck-open" href="dashboard.html" target="_blank" rel="noopener">Open full demo <span aria-hidden="true">↗</span></a>
         </div>
       </div>
 
       <div class="deck-window">
-        <div class="deck-chrome mono" aria-hidden="true"><i></i><i></i><i></i><span>127.0.0.1:18090 — through an SSH tunnel on a real device</span></div>
+        <div class="deck-chrome mono"><span><!--release:demo-label-->Dashboard demo · Beta 1 interface · Synthetic data<!--/release:demo-label--></span><button class="icon-btn" id="deck-back" type="button" hidden>Back to the site</button></div>
         <div class="deck-view">
-          <iframe id="deck-frame" title="Sentinel beta dashboard, running on synthetic demonstration data" loading="lazy" allow="fullscreen"></iframe>
+          <!--release:demo-frame-->
+<iframe id="deck-frame" title="Sentinel dashboard demo, Beta 1 interface, synthetic data" loading="lazy" allow="fullscreen"></iframe>
+<!--/release:demo-frame-->
           <button class="deck-tap" id="deck-tap" type="button" hidden><span>Tap to use the dashboard</span></button>
-          <div class="deck-wait mono" id="deck-wait">Starting the dashboard…</div>
+          <div class="deck-wait mono" id="deck-wait">Starting the dashboard</div>
           <div class="deck-fallback" id="deck-fallback" hidden>
-            <img id="deck-poster" alt="The Sentinel beta dashboard with synthetic demonstration data: a live picture of the courtyard, tracked people, incidents and system health." width="1440" height="900" loading="lazy">
-            <p>The live dashboard could not be embedded here. <a href="dashboard.html" target="_blank" rel="noopener">Open it in its own tab <span aria-hidden="true">↗</span></a></p>
+            <img id="deck-poster" alt="The Sentinel dashboard with synthetic data: a drawn picture of the courtyard, tracked people, incidents and system health." width="1440" height="900" loading="lazy">
+            <p>The dashboard couldn’t be embedded here. <a href="dashboard.html" target="_blank" rel="noopener">Open the full demo in its own tab <span aria-hidden="true">↗</span></a></p>
           </div>
         </div>
       </div>
@@ -138,14 +373,18 @@
         <p class="tape-now mono" id="tape-now" aria-live="off"><b>00.0 s</b><span>Scene clock</span></p>
       </div>
     </div>
+    <noscript>
+      <figure class="plate"><div class="plate-frame"><img src="posters/dashboard.jpg" width="1440" height="900" alt="The Sentinel dashboard with synthetic data: a drawn picture of the courtyard, tracked people, incidents and system health."></div>
+      <figcaption class="honest">The demo needs JavaScript. <a href="dashboard.html">Open the full demo on its own page.</a></figcaption></figure>
+    </noscript>
 
     <ul class="try">
-      <li><b class="mono">Try</b>Open an incident to see what was kept and why.</li>
-      <li><b class="mono">Try</b>Ask a question in the Ask panel. Here the answers come from the scripted scene, not from a model.</li>
-      <li><b class="mono">Try</b>Choose “Stream stalls” and watch freshness change from fresh to stale.</li>
+      <li><b class="mono">Try</b>Open the first case, then go back to the scene. It stays at the same moment.</li>
+      <li><b class="mono">Try</b>Ask a question in the Ask panel. The answers come from the scripted scene.</li>
+      <li><b class="mono">Try</b>Choose “Stream stalls” and watch the picture go from fresh to stale.</li>
       <li><b class="mono">Try</b>Open Features, press “Use the demo key”, and switch a feature off or on.</li>
     </ul>
-    <p class="honest mono">Synthetic demonstration. No camera, model or device is connected: the picture is an illustration, the people are scripted and the answers are examples. Nothing here measures recognition or model performance.</p>
+    <p class="honest">No camera, model or device is connected. The picture is an illustration, the people are scripted and the answers are examples. “Unknown” means a face matched nobody enrolled. It doesn’t mean a threat.</p>
   </section>
 
   <!-- ============================================================ evidence -->
@@ -153,59 +392,155 @@
     <div class="sec-head">
       <p class="kicker mono">Evidence review</p>
       <h2>What an incident <em>keeps.</em></h2>
-      <p class="sub">The moment and the record of it, side by side: the frame as the camera saw it, and the few facts Sentinel writes down about it.</p>
+      <p class="sub">Track 73 stayed inside Zone A for one second. The case opened at 15.13 s. No snapshot was saved.</p>
     </div>
     <figure class="plate evidence-plate">
       <div class="plate-head mono"><span>Incident / synthetic sample</span><span>Track 73</span></div>
       <div class="plate-frame">
-        <canvas id="ev-canvas" width="960" height="540" role="img" aria-label="The courtyard as the camera sees it, drawn in dots, at the moment a tracked person stands inside Zone A in front of a side door."></canvas>
+        <noscript><img src="posters/evidence.jpg" width="1280" height="720" alt="The courtyard as the camera sees it, at the moment a tracked person stands inside Zone A in front of a side door."></noscript>
+        <canvas class="needs-js" id="ev-canvas" width="960" height="540" role="img" aria-label="The courtyard as the camera sees it, drawn in dots, at the moment a tracked person stands inside Zone A in front of a side door."></canvas>
         <i class="tick tl"></i><i class="tick tr"></i><i class="tick bl"></i><i class="tick br"></i>
       </div>
       <button type="button" class="btn evidence-replay" data-track-replay hidden>Replay Track 73 <span aria-hidden="true">↗</span></button>
-      <div class="plate-record">
-        <svg id="ev-diagram" viewBox="0 0 960 540" role="img" aria-label="The same moment as a diagram: the zone outline, the path the tracked person walked and the point where the path crosses into the zone."></svg>
-        <dl class="fields">
-          <div><dt class="mono">Event</dt><dd>Person in restricted zone <small>Zone A · a confirmed track stayed past the rule's threshold</small></dd></div>
-          <div><dt class="mono">Track</dt><dd>73 <small>one person, followed across frames</small></dd></div>
-          <div><dt class="mono">Source time</dt><dd id="ev-time">15.13 s <small>the frame that opened this incident</small></dd></div>
-          <div><dt class="mono">Stored</dt><dd>Local SQLite <small>on the device</small></dd></div>
-          <div><dt class="mono">Snapshot</dt><dd>No snapshot saved <small>the courtyard above is an illustration</small></dd></div>
-          <div><dt class="mono">Alert</dt><dd>Local outbox <small>Telegram is off by default</small></dd></div>
+    </figure>
+    <div class="evidence-record">
+      <dl class="fields">
+        <div><dt class="mono">Zone</dt><dd>Zone A</dd></div>
+        <div><dt class="mono">Track</dt><dd>73 <small>a temporary number</small></dd></div>
+        <div><dt class="mono">Rule</dt><dd>Inside for one second <small>the reason this case opened</small></dd></div>
+        <div><dt class="mono">Opened</dt><dd id="ev-time">15.13 s <small>source time of the opening frame</small></dd></div>
+        <div><dt class="mono">Freshness</dt><dd>Fresh <small>the opening frame was current</small></dd></div>
+        <div><dt class="mono">Snapshot</dt><dd>Not saved <small>the picture here is an illustration</small></dd></div>
+        <div><dt class="mono">Alert</dt><dd>Not sent <small>external notifications are off</small></dd></div>
+      </dl>
+      <details class="more" id="ev-details">
+        <summary>View incident details</summary>
+        <ol class="observations">
+          <li><span class="mono">14.13 s · frame 212</span><p>The point is inside Zone A for the first time. The rule starts counting.</p></li>
+          <li data-key="1"><span class="mono">15.13 s · frame 227</span><p>One second has passed with the point inside. The case opens. This observation stays the reason for the case.</p></li>
+          <li><span class="mono">After 15.13 s</span><p>New observations are added below. They don’t replace the opening reason or its source time.</p></li>
+        </ol>
+        <p class="honest">Frame numbers are from the 15 fps synthetic recording. No name, face or model explanation is part of this reason.</p>
+      </details>
+    </div>
+    <figure class="ev-map needs-js">
+      <svg id="ev-diagram" viewBox="0 0 960 540" role="img" aria-label="The same moment as a diagram: the zone outline, the path the tracked person walked and the point where the path crosses into the zone."></svg>
+      <figcaption class="honest">The same moment as a diagram: one track, its path, and where it entered the zone.</figcaption>
+    </figure>
+
+    <div class="visit" id="visit">
+      <div class="visit-head">
+        <h3>What a visit can tell you</h3>
+        <div class="chips needs-js" id="visit-pick" role="group" aria-label="Choose an example">
+          <button type="button" class="chip" data-visit="clean" aria-pressed="true">One unbroken stay</button>
+          <button type="button" class="chip" data-visit="gap" aria-pressed="false">A stay, a gap, a return</button>
+        </div>
+      </div>
+      <div class="visit-row" data-visit="clean">
+        <div class="visit-line" role="img" aria-label="Timeline of Track 73. One unbroken stay from 14.13 to 31.5 seconds. The case opens at 15.13 seconds and the exit is seen."><i class="v-stay" style="--a:22%;--b:80%"></i><b class="v-case" style="--a:25.300%"></b><b class="v-exit" style="--a:80%"></b><span class="mono" style="--a:22%">14.13 s</span><span class="mono" style="--a:80%">31.5 s</span></div>
+        <dl class="visit-facts">
+          <div><dt>Observed</dt><dd>One stay by Track 73, followed the whole time. Its exit was seen.</dd></div>
+          <div><dt>Can be counted</dt><dd>At least one visit.</dd></div>
+          <div><dt>Unknown</dt><dd>Who it was, and how many different people entered.</dd></div>
         </dl>
       </div>
-    </figure>
+      <div class="visit-row" data-visit="gap">
+        <div class="visit-line" role="img" aria-label="Timeline of the walkthrough’s third pass. One stay from 4.07 to 7.47 seconds, a gap of 4.27 seconds with nobody in view, then a second stay under a new track number."><i class="v-stay" style="--a:14%;--b:42%"></i><i class="v-gap" style="--a:42%;--b:68%"></i><i class="v-stay" style="--a:68%;--b:94%"></i><b class="v-case" style="--a:22%"></b><b class="v-lost" style="--a:42%"></b><b class="v-back" style="--a:68%"></b><span class="mono" style="--a:14%">04.07 s</span><span class="mono" style="--a:42%">07.47 s</span><span class="mono" style="--a:68%">11.73 s</span></div>
+        <dl class="visit-facts">
+          <div><dt>Observed</dt><dd>Two stays, with 4.27 seconds between them when nobody was in view.</dd></div>
+          <div><dt>Can be counted</dt><dd>At least one visit.</dd></div>
+          <div><dt>Uncertain</dt><dd>One return. It could be the same person coming back, or someone else.</dd></div>
+        </dl>
+      </div>
+    </div>
+
     <ul class="notes">
       <li><h3>Freshness is visible.</h3><p>Fresh, stale, offline and empty states keep the age of an observation in view.</p></li>
-      <li><h3>Context is connected.</h3><p>An incident carries the time and stream stamps of the observation behind it, so a record can be checked against what was seen.</p></li>
-      <li><h3>Review stays local.</h3><p>The dashboard binds to localhost. Nothing about review requires an outside service.</p></li>
+      <li><h3>The first reason stays.</h3><p>A busy case can collect many observations. The one that opened it stays on top, with its own time.</p></li>
+      <li><h3>Review stays local.</h3><p>The Jetson serves the dashboard to itself, and you reach it through an SSH tunnel. Reviewing a case needs no outside service.</p></li>
     </ul>
   </section>
 
-  <!-- ============================================================ 03 the hardware -->
+  <!-- ============================================================ visual chat -->
+  <section class="chat" id="visual-chat">
+    <div class="sec-head">
+      <p class="kicker mono">Beta 2 walkthrough · Scripted answers</p>
+      <h2>Ask about a picture. <em>Check the record.</em></h2>
+      <p class="sub">Ask what is visible in one frame, follow up on the same picture, or refresh it. For supported questions about earlier activity, Sentinel looks up the records it has. The source stays beside the answer.</p>
+      <!--release:chat-status-->
+<p class="support">Visual chat is optional, and approved one exact setup at a time. Setup B, with face recognition on, is supported by extension: the approval was measured on an earlier build, and this one wasn’t retested live. Setup A, without faces, is still pending. <a href="#install">Compare the setups.</a> Chat’s answers are advice, and they can be wrong.</p>
+<!--/release:chat-status-->
+    </div>
+
+    <div class="ask needs-js" id="ask">
+      <div class="ask-view">
+        <div class="chips" id="ask-moments" role="group" aria-label="Choose a moment"></div>
+        <figure class="plate">
+          <div class="plate-head mono"><span id="ask-state">Fresh frame</span><span id="ask-time">Source time 15.13 s</span></div>
+          <div class="plate-frame ask-stage" id="ask-stage">
+            <canvas id="ask-canvas" width="960" height="540" role="img" aria-label="The courtyard as the camera sees it."></canvas>
+            <div class="ask-over" id="ask-over" aria-hidden="true"></div>
+            <i class="tick tl"></i><i class="tick tr"></i><i class="tick bl"></i><i class="tick br"></i>
+          </div>
+        </figure>
+        <div class="ask-tools" role="group" aria-label="Picture">
+          <button type="button" class="btn" id="ask-refresh">Refresh frame</button>
+          <button type="button" class="btn" id="ask-zoom">Zoom to the side door</button>
+          <button type="button" class="btn" id="ask-scan">Scan view</button>
+        </div>
+        <p class="honest" id="ask-note">Follow-up questions use this same picture until you refresh it.</p>
+      </div>
+      <div class="ask-talk">
+        <ol class="ask-log" id="ask-log" aria-live="polite" aria-label="Example conversation" tabindex="0"></ol>
+        <div class="ask-chips" id="ask-chips" role="group" aria-label="Example questions"></div>
+        <form class="ask-form" id="ask-form" novalidate>
+          <label for="ask-input">Ask in your own words</label>
+          <div class="ask-field"><input id="ask-input" type="text" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Is the door open?"><button type="submit" class="btn btn-key">Ask</button></div>
+        </form>
+      </div>
+      <div class="ask-sims">
+        <p class="mono">When something else happens</p>
+        <div class="ask-sim-row">
+          <button type="button" class="btn" id="ask-interrupt">An incident interrupts</button>
+          <button type="button" class="btn" id="ask-memory">Memory runs low</button>
+          <button type="button" class="btn" id="ask-smoke">A possible smoke warning</button>
+        </div>
+        <p class="ask-sim-say" id="ask-sim-say" role="status" hidden></p>
+      </div>
+    </div>
+    <noscript><p class="honest">The example conversation needs JavaScript. It answers questions such as “Why did this case open?” from the record, and “What can you see here?” from one held frame.</p></noscript>
+
+    <div class="chat-words">
+      <p>Automatic scene checks are a separate, optional job. They share the local model with your questions. Any fire or smoke warning that comes only from the model stays on the dashboard, unconfirmed. It never becomes a critical alarm, a message or an emergency call.</p>
+      <p class="honest">Every answer here is scripted, and tied to the picture and time beside it. No model is running on this page. A question can’t operate the system or the camera.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ the hardware -->
   <section class="film" id="hardware" aria-labelledby="film-title">
     <div class="film-track" id="film-track">
       <div class="film-stage" id="film-stage" data-beat="0" data-ready="0">
-        <p class="kicker mono film-kicker" id="film-title">03 — The hardware</p>
+        <h2 class="kicker mono film-kicker" id="film-title">The hardware</h2>
         <div class="film-view" id="film-view">
-        <img class="film-poster" id="film-poster" alt="" aria-hidden="true">
+        <img class="film-poster" id="film-poster" src="posters/film-1.jpg" alt="" aria-hidden="true" loading="lazy">
         <canvas id="film-canvas" aria-hidden="true"></canvas>
         <div class="film-overlay" id="film-overlay" aria-hidden="true">
           <div class="fl-frame" data-k="frame"><i class="tick tl"></i><i class="tick tr"></i><i class="tick bl"></i><i class="tick br"></i><span class="fl-frame-a mono">Courtyard · cam 01</span><span class="fl-frame-b mono">Synthetic sample</span></div>
-          <div class="fl-pin mono" data-k="capture"><b>01</b>Capture</div>
-          <div class="fl-pin mono" data-k="process"><b>02</b>Process</div>
-          <div class="fl-pin fl-event mono" data-k="event"><span>Zone A · entered</span></div>
+          <div class="fl-pin mono" data-k="capture"><b>Camera</b>Captures</div>
+          <div class="fl-pin mono" data-k="process"><b>Jetson</b>Processes</div>
+          <div class="fl-pin fl-event mono" data-k="event"><span>Zone A · rule counting</span></div>
           <div class="fl-tag mono" data-k="depth">Illustrative scene · not a live feed or depth sensor</div>
           <div class="fl-track" data-k="track"><i class="tick tl"></i><i class="tick tr"></i><i class="tick bl"></i><i class="tick br"></i><span class="mono"><b></b>0073</span></div>
           <div class="fl-cam mono" data-k="cam">Cam 01</div>
-          <div class="fl-pin fl-signal mono" data-k="stream">Local network</div>
+          <div class="fl-pin fl-signal mono" data-k="stream">Your own network</div>
           <div class="fl-record" data-k="record">
             <p class="mono fl-record-h">Local record <span>synthetic sample</span></p>
-            <p class="fl-record-t">Person in restricted zone</p>
+            <p class="fl-record-t">Inside Zone A for one second</p>
             <dl>
-              <div><dt class="mono">Where</dt><dd>Zone A · track 73</dd></div>
-              <div><dt class="mono">Stored</dt><dd>Local SQLite, on the device</dd></div>
-              <div><dt class="mono">Snapshot</dt><dd>Only if you enable it</dd></div>
-              <div><dt class="mono">Alert</dt><dd>Local outbox · Telegram off by default</dd></div>
+              <div><dt class="mono">Track</dt><dd>73</dd></div>
+              <div><dt class="mono">Opened</dt><dd>15.13 s</dd></div>
+              <div><dt class="mono">Snapshot</dt><dd>Not saved</dd></div>
+              <div><dt class="mono">Alert</dt><dd>Not sent</dd></div>
             </dl>
           </div>
         </div>
@@ -213,25 +548,26 @@
 
         <div class="film-chrome">
           <div class="film-caps" id="film-caps" aria-live="polite">
-            <div class="cap" data-beat="0"><p class="mono cap-n">1 / 7</p><h3>Two parts. <em>One local loop.</em></h3><p>A camera to observe and an edge computer to process. In the featured build they are an Imou Ranger S2 and a Jetson Orin Nano Super.</p></div>
-            <div class="cap" data-beat="1"><p class="mono cap-n">2 / 7</p><h3>It starts <em>at the glass.</em></h3><p>One RTSP stream enters the pipeline. The dashboard's preview reuses those captured frames; it does not open a second connection to the camera.</p></div>
-            <div class="cap" data-beat="2"><p class="mono cap-n">3 / 7</p><h3>One <em>observation.</em></h3><p>A frame arrives with its source time attached, so current activity stays distinct from stale frames.</p></div>
-            <div class="cap" data-beat="3"><p class="mono cap-n">4 / 7</p><h3>The same frame, <em>opened.</em></h3><p>Lifted out of the camera's view so the scene can be read: the yard, the person, the zone, and the cone the camera sees. An illustration: Sentinel works on the flat frame.</p></div>
-            <div class="cap" data-beat="4"><p class="mono cap-n">5 / 7</p><h3>The event stays <em>identifiable.</em></h3><p>The person is followed as one track. When that track stays in Zone A past the rule's threshold, the zone rule opens an incident for it.</p></div>
-            <div class="cap" data-beat="5"><p class="mono cap-n">6 / 7</p><h3>Carried to the board <em>beside it.</em></h3><p>Detection, tracking and incident storage run on the Jetson, on your own network. External alerts are a separate choice, off by default.</p></div>
-            <div class="cap" data-beat="6"><p class="mono cap-n">7 / 7</p><h3>Local <em>evidence.</em></h3><p>The Jetson saves the event with its source time. Snapshots are opt-in.</p>
+            <div class="cap" data-beat="0"><p class="mono cap-n">1 / 7</p><h3>Two parts. <em>One local loop.</em></h3><p>The camera sends pictures. The board does the processing. In the featured setup they are an Imou Ranger S2 and a Jetson Orin Nano Super · 8 GB.</p></div>
+            <div class="cap" data-beat="1"><p class="mono cap-n">2 / 7</p><h3>One stream <em>leaves the glass.</em></h3><p>One RTSP stream carries the video to the Jetson. The dashboard’s preview reuses those captured frames, so it doesn’t open a second connection.</p></div>
+            <div class="cap" data-beat="2"><p class="mono cap-n">3 / 7</p><h3>One frame, <em>one source time.</em></h3><p>Each frame is stamped when it arrives. Everything written about it later keeps that time.</p></div>
+            <div class="cap" data-beat="3"><p class="mono cap-n">4 / 7</p><h3>The same frame, <em>opened.</em></h3><p>Lifted out of the camera’s view so you can read the scene: the yard, the person, the zone. This is an illustration. Sentinel works on the flat frame.</p></div>
+            <div class="cap" data-beat="4"><p class="mono cap-n">5 / 7</p><h3>A temporary track, <em>a zone decision.</em></h3><p>The person is followed as Track 73. When the checked point has been inside Zone A for one second, the rule is met.</p></div>
+            <div class="cap" data-beat="5"><p class="mono cap-n">6 / 7</p><h3>All of it happens <em>on this board.</em></h3><p>The picture travels to the Jetson over your own network. Detecting, following and deciding all run there. The camera only sends pictures.</p></div>
+            <div class="cap" data-beat="6"><p class="mono cap-n">7 / 7</p><h3>The case <em>it leaves behind.</em></h3><p>The Jetson writes the case to its own database, with the source time of the frame that opened it.</p>
               <dl class="cap-record">
-                <div><dt class="mono">Event</dt><dd>Person in restricted zone · Zone A · track 73</dd></div>
-                <div><dt class="mono">Stored</dt><dd>Local SQLite, on the device</dd></div>
-                <div><dt class="mono">Alert</dt><dd>Local outbox · Telegram off by default</dd></div>
+                <div><dt class="mono">Reason</dt><dd>Track 73 · inside Zone A for one second</dd></div>
+                <div><dt class="mono">Opened</dt><dd>15.13 s</dd></div>
+                <div><dt class="mono">Snapshot</dt><dd>Not saved</dd></div>
+                <div><dt class="mono">Alert</dt><dd>Not sent</dd></div>
               </dl>
             </div>
           </div>
-          <div class="film-ctl">
-            <button class="icon-btn" id="film-play" type="button" aria-pressed="false" aria-label="Play the sequence"><span class="ico-play" aria-hidden="true"></span><span class="icon-btn-t">Play the sequence</span></button>
+          <div class="film-ctl needs-js">
+            <button class="icon-btn" id="film-play" type="button" aria-label="Play the sequence"><span class="ico-play" aria-hidden="true"></span><span class="icon-btn-t">Play the sequence</span></button>
             <div class="film-steps" id="film-steps" role="group" aria-label="Chapters of the hardware sequence"></div>
           </div>
-          <p class="honest mono film-note" id="film-note"><span class="note-wide">Illustrative hardware study · synthetic courtyard · no camera connected</span><span class="note-narrow">Illustrative study · synthetic scene · no camera</span></p>
+          <p class="honest film-note" id="film-note"><span class="note-wide">Illustrative hardware study · synthetic courtyard · no camera connected</span><span class="note-narrow">Illustrative study · synthetic scene · no camera</span></p>
         </div>
       </div>
     </div>
@@ -242,67 +578,240 @@
       <div>
         <p class="kicker mono">The eyes</p>
         <h3>Imou Ranger S2</h3>
-        <p>The camera in the featured build. Its RTSP stream is the starting point for the local pipeline.</p>
+        <p>The camera in the featured setup. Sentinel reads one of its RTSP streams.</p>
       </div>
       <div>
         <p class="kicker mono">The compute</p>
-        <h3>Jetson Orin Nano Super</h3>
-        <p>The edge computer beside the camera. Detection, tracking and incident storage run on the Jetson.</p>
+        <h3>Jetson Orin Nano Super · 8 GB</h3>
+        <p>The board beside the camera. Detection, tracking, the zone decision and the case all run on it.</p>
       </div>
-      <p class="honest mono">The models in this sequence are original, generic studies of a pan-tilt camera and a compute board, not renders of those products. Featured setup, not a compatibility certification.</p>
+      <p class="honest">These drawings are original, generic studies of a pan-tilt camera and a compute board. They aren’t renders of the products, and the makers haven’t endorsed them. A featured setup is no promise that other hardware works.</p>
+      <details class="drawer" id="positioning">
+        <summary><span>Manual camera positioning</span><span class="flag">Experimental</span></summary>
+        <div class="drawer-body ptz-body">
+          <div class="ptz-words">
+            <p>Some network cameras can pan, tilt and zoom (PTZ) when told to through ONVIF, a common control standard. For a compatible camera, Sentinel has a separate positioning tool.</p>
+            <p>You stop monitoring first and close any other app that controls the camera. You watch the view in the camera’s own app while you move it. Nothing is monitored, recorded or recognized during that time. Then you confirm the alignment and check your zones before you start monitoring again.</p>
+            <p>The controls you get depend on what the camera offers. Zoom and Home appear only when it supports them. Nothing follows a person automatically.</p>
+          </div>
+          <div class="ptz needs-js" id="ptz" data-state="monitoring">
+            <p class="mono ptz-h">Simulation · no camera moves</p>
+            <div class="plate-frame"><canvas id="ptz-canvas" width="960" height="540" role="img" aria-label="The courtyard. A zone is drawn at a fixed place on the picture, so the zone no longer sits on the same floor when the camera moves."></canvas></div>
+            <p class="ptz-say" id="ptz-say" role="status">Monitoring is running. Stop it to position the camera.</p>
+            <div class="ptz-ctl">
+              <button type="button" class="btn" id="ptz-toggle">Stop monitoring</button>
+              <div class="ptz-pad" role="group" aria-label="Move the camera one small step">
+                <button type="button" data-move="left" aria-label="Pan left" disabled>←</button><button type="button" data-move="up" aria-label="Tilt up" disabled>↑</button><button type="button" data-move="down" aria-label="Tilt down" disabled>↓</button><button type="button" data-move="right" aria-label="Pan right" disabled>→</button>
+              </div>
+              <button type="button" class="btn btn-stop" id="ptz-stop" disabled>Stop movement</button>
+              <label class="ptz-check"><input type="checkbox" id="ptz-aligned" disabled> <span>The zone sits on the right floor again</span></label>
+            </div>
+          </div>
+        </div>
+      </details>
     </div>
   </section>
 
-  <!-- ============================================================ 04 the project -->
+  <!-- ============================================================ install -->
+  <section class="install" id="install">
+    <div class="sec-head">
+      <p class="kicker mono">Choose a setup</p>
+      <h2>Start with tracking. <em>Add the rest if you need it.</em></h2>
+      <!--release:setups-copy-->
+<p class="sub">Core monitoring is the default. It needs no enrollment and no chat model. Visual chat is optional, runs on the Jetson, and is approved for one exact setup at a time. Face matching and track retention remain experimental.</p>
+<!--/release:setups-copy-->
+    </div>
+
+    <ol class="setups">
+      <li class="setup" data-setup="core">
+        <div class="setup-name"><h3>Core monitoring</h3><p class="setup-tag">Recommended starting point</p></div>
+        <div class="setup-what"><p>Person detection, tracking, optional zones, local cases and the dashboard.</p>
+          <ul class="parts" aria-label="Parts that run"><li data-on="1">Detect</li><li data-on="1">Track</li><li data-on="1">Zones</li><li data-on="1">Cases</li><li data-on="0">Scene checks<span class="vh">, off</span></li><li data-on="0">Visual chat<span class="vh">, off</span></li><li data-on="0">Faces<span class="vh">, off</span></li></ul></div>
+        <p class="setup-in">One camera substream. Monitoring history. No face gallery or scene model needed.</p>
+        <!--release:setup-core-->
+<div class="setup-state"><p data-state="on">Default beta workflow</p></div>
+<!--/release:setup-core-->
+      </li>
+      <li class="setup" data-setup="a">
+        <div class="setup-name"><h3>Visual chat</h3><p class="setup-tag">Setup A</p></div>
+        <div class="setup-what"><p>Core, plus scene analysis and visual chat.</p>
+          <ul class="parts" aria-label="Parts that run"><li data-on="1">Detect</li><li data-on="1">Track</li><li data-on="1">Zones</li><li data-on="1">Cases</li><li data-on="1">Scene checks</li><li data-on="1">Visual chat</li><li data-on="0">Faces<span class="vh">, off</span></li></ul></div>
+        <p class="setup-in">One 640 × 480 substream, faces off. Its cases join monitoring history only when the setup is approved.</p>
+        <!--release:setup-a-->
+<div class="setup-state"><p data-state="wait">Chat approval pending</p><p data-state="exp">Until then, chat starts as an experimental validation run</p></div>
+<!--/release:setup-a-->
+      </li>
+      <li class="setup" data-setup="b">
+        <div class="setup-name"><h3>Visual chat with face recognition</h3><p class="setup-tag">Setup B</p></div>
+        <div class="setup-what"><p>Core, scene analysis and visual chat, plus experimental head-window recognition and track-once retention.</p>
+          <ul class="parts" aria-label="Parts that run"><li data-on="1">Detect</li><li data-on="1">Track</li><li data-on="1">Zones</li><li data-on="1">Cases</li><li data-on="1">Scene checks</li><li data-on="1">Visual chat</li><li data-on="2">Faces<span class="vh">, experimental</span></li></ul></div>
+        <p class="setup-in">One main stream. One consented enrollment, and one person in view for the test profile. Uses validation history even when chat is approved.</p>
+        <!--release:setup-b-->
+<div class="setup-state"><p data-state="on">Visual chat · Supported by extension</p><p data-state="wait">Not retested live on this build</p><p data-state="exp">Face recognition and retention · Experimental</p><a href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/blob/v2.0.0-beta.2/docs/RELEASE_NOTES_v2.0.0-beta.2.md#visual-chat-what-is-and-is-not-claimed" target="_blank" rel="noopener">What the extension covers <span aria-hidden="true">↗</span></a></div>
+<!--/release:setup-b-->
+      </li>
+    </ol>
+    <div class="setup-notes">
+      <p>Most network cameras offer two streams: a small one, called the substream, and a full-size main stream. Face recognition can also be chosen on its own for a guarded validation run. That’s a test, not a fourth setup.</p>
+      <details class="drawer">
+        <summary><span>What an approval covers, and what can pause chat</span></summary>
+        <div class="drawer-body two">
+          <!--release:approval-scope-->
+<p>An approval names one exact setup: the build, the device and its software, the reference files, the models, the stream settings and the features that were on. Setup B was measured on an earlier build, and the maintainer extended that approval to this build alone. Nothing was measured on it again. A different build or device, an optional setting, or files you built yourself can fall outside an approval. A record of your own device’s files shows which files are in use. It can’t grant supported chat.</p>
+<!--/release:approval-scope-->
+          <p>Sentinel can recheck what actually loaded and what is in effect. A supported setup can pause when a needed part is off, the image size changes, memory is tight or there’s no picture. A stopped worker, or a face gallery that changed or can’t be read, may need a restart. Available, paused, unavailable and last reported are shown as different states.</p>
+          <p>This website can’t see your device. Nothing here changes what Sentinel allows on it.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="paths" id="paths">
+      <article class="path">
+        <h3>Try in browser</h3>
+        <p>No Jetson needed. Both demos run on scripted data.</p>
+        <p class="path-do"><a class="btn btn-solid" href="#doorway">Try the walkthrough <span aria-hidden="true">↑</span></a> <a class="btn" href="dashboard.html" target="_blank" rel="noopener">Open full demo <span aria-hidden="true">↗</span></a></p>
+        <p class="honest"><!--release:demo-label-->Dashboard demo · Beta 1 interface · Synthetic data<!--/release:demo-label--></p>
+      </article>
+      <article class="path">
+        <h3>Develop locally</h3>
+        <p>Python 3.10 to 3.12, on any computer. No camera, GPU or model. The checks run on Python 3.10 and 3.12. Passing them isn’t a Jetson installation.</p>
+        <!--release:develop-->
+<div class="code"><pre tabindex="0" role="region" aria-label="Commands"><code id="dev-code">git clone --branch v2.0.0-beta.2 https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance.git
+cd Sentinel_Surveillance
+python -m venv .venv &amp;&amp; . .venv/bin/activate
+python -m pip install -e '.[dev]'
+python -m pytest</code></pre><button type="button" class="btn needs-js" data-copy="dev-code">Copy commands</button></div>
+<p class="honest">These commands get the Beta 2 source.</p>
+<!--/release:develop-->
+      </article>
+      <article class="path">
+        <h3>Install on Jetson</h3>
+        <!--release:install-jetson-->
+<p>Installing is technical and supervised. You bring your own camera and configuration, and parts of it are built on the device. The guide below matches this release.</p>
+<p class="path-do"><a class="btn btn-solid" href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/releases/tag/v2.0.0-beta.2" target="_blank" rel="noopener">Get Beta 2 <span aria-hidden="true">↗</span></a> <a class="btn" href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/blob/v2.0.0-beta.2/packaging/beta-install/QUICKSTART.md" target="_blank" rel="noopener">Read the Beta 2 guide <span aria-hidden="true">↗</span></a></p>
+<p class="path-do"><a class="btn" href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/releases/download/v2.0.0-beta.2/sentinel-personal-beta-949da67-mod4d6bbc1-r10.tar.gz">Download tester package</a> <a class="btn" href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/releases/download/v2.0.0-beta.2/sentinel-personal-beta-949da67-mod4d6bbc1-r10.tar.gz.sha256">Its checksum</a></p>
+<!--/release:install-jetson-->
+      </article>
+    </div>
+    <!--release:install-flow-->
+<div class="flow">
+  <h3>From the release page to a first case</h3>
+  <ol>
+    <li><b>Get the right two files.</b> Open the v2.0.0-beta.2 prerelease. Take the revision 10 tester archive and the <code>.sha256</code> file beside it. The “Source code” archives that GitHub adds are not the installation package.</li>
+    <li><b>Check them.</b> Put only that pair in a new folder and run <code class="long">sha256sum -c sentinel-personal-beta-*-r10.tar.gz.sha256</code>. If it fails, stop and download the correct pair again.</li>
+    <li><b>Follow the guide for this release.</b> Check the prerequisites before you build anything. You supply the camera and the configuration, get the model files under their own terms, and build the detector engine on your device. The archive holds no model weights, engine, camera credential, gallery or recording. On any Jetson but the reference device, the plain start is refused. Use the guide’s <code>--device-artifacts</code> route.</li>
+    <li><b>Start with core monitoring.</b> Run the offline checks before the camera step. The guide explains how to prepare memory and why a start can be refused.</li>
+    <li><b>Open the dashboard and look.</b> Use an SSH tunnel, and confirm <code>START</code> in the launcher. Check the live picture and the tracked point, save a zone for the next launch, relaunch, then open a case and its source. If the stream is stale or the zone never triggers, go back to the guide.</li>
+    <li><b>Know how it stops.</b> A session stops 60 minutes after it’s ready. For one open-ended monitoring session, use <code>bash start.sh --until-stopped</code>. The start-up and memory checks stay on. Closing the browser doesn’t stop monitoring. Press Ctrl-C once in the launcher, or run <code>bash stop.sh</code>. Nothing restarts by itself after a failure or a reboot.</li>
+  </ol>
+</div>
+<!--/release:install-flow-->
+
+    <div class="fit">
+      <div>
+        <h3>The reference system</h3>
+        <dl class="facts">
+          <div><dt>Board</dt><dd>NVIDIA Jetson Orin Nano Super developer kit, 8 GB</dd></div>
+          <div><dt>System</dt><dd>L4T R36.4.7 with JetPack 6.2.1 packages, on an upgraded Ubuntu 24.04</dd></div>
+          <div><dt>GPU software</dt><dd>CUDA 12.6, TensorRT 10.3.0, cuDNN 9</dd></div>
+          <div><dt>Python</dt><dd>3.10</dd></div>
+        </dl>
+      </div>
+      <div>
+        <h3>Will yours work?</h3>
+        <p>We don’t know yet. Stock JetPack 6 on Ubuntu 22.04 hasn’t been verified, and neither has an installation by anyone else. The guide describes an explicit opt-in for some unverified platforms.</p>
+        <p>A tester’s own build uses the documented <code>--device-artifacts FILE</code> route. It checks which files are in use. It says nothing about speed, and it doesn’t make chat supported on your board.</p>
+      </div>
+      <div>
+        <h3>Tell us what happened</h3>
+        <p>Include the version, your platform, the setup you chose, what you expected, what happened, and the error text. The tracker is public. Take out names, network and device identifiers, secrets, camera addresses and images first.</p>
+        <p class="path-do"><a class="btn" href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/issues/new?template=installation-issue.md" target="_blank" rel="noopener">Report an installation problem <span aria-hidden="true">↗</span></a> <a class="btn" href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/security/policy" target="_blank" rel="noopener">Report a security issue privately <span aria-hidden="true">↗</span></a></p>
+        <p class="honest">The issue form needs a GitHub account. Never paste a password, a token or a camera’s stream address into this website or a public issue.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ the project -->
   <section class="project" id="project">
     <div class="sec-head">
-      <p class="kicker mono">04 — Built in the open · v2.0.0-beta.1</p>
+      <p class="kicker mono"><!--release:project-kicker-->Built in the open · v2.0.0-beta.2<!--/release:project-kicker--></p>
       <h2>A beta, with clear boundaries.</h2>
-      <p class="sub">Sentinel is a project you can inspect, test and help improve. Start with the source and the limits of the current beta.</p>
+      <p class="sub">Sentinel is a project you can inspect, test and help improve. Start with the source and the limits.</p>
     </div>
 
     <div class="status">
+      <!--release:project-state-->
+<div class="status-row">
+  <p class="mono status-k"><i class="dot dot-on" aria-hidden="true"></i>Release</p>
+  <p>Beta 2 is published as v2.0.0-beta.2, an open-source prerelease for supervised testing.</p>
+</div>
+<!--/release:project-state-->
       <div class="status-row">
-        <p class="mono status-k"><i class="dot dot-on" aria-hidden="true"></i>Implemented</p>
-        <p>The core one-camera path: detection, tracking, zone rules, local SQLite incidents, an alert outbox and a dashboard. Portable tests and a bounded device check exist. The system has no production acceptance.</p>
+        <p class="mono status-k"><i class="dot dot-on" aria-hidden="true"></i>Scope</p>
+        <p>One camera and one NVIDIA Jetson. It follows people, checks a zone rule and keeps the case on the device. It isn’t an alarm service, a certified fire detector, an access-control system or a multi-camera platform.</p>
       </div>
+      <!--release:project-optional-->
+<div class="status-row">
+  <p class="mono status-k"><i class="dot dot-mid" aria-hidden="true"></i>Optional features</p>
+  <p>Setup B’s visual chat is supported by extension, without a live retest of this build. Setup A is pending. Face recognition and track retention remain experimental.</p>
+</div>
+<!--/release:project-optional-->
       <div class="status-row">
-        <p class="mono status-k"><i class="dot dot-mid" aria-hidden="true"></i>Experimental</p>
-        <p>Face recognition and visual chat have not passed admission for normal use. The dashboard may show these panels. No accuracy, speed or reliability guarantee is claimed.</p>
-      </div>
-      <div class="status-row">
-        <p class="mono status-k"><i class="dot dot-off" aria-hidden="true"></i>Unverified</p>
-        <p>The reference is a Jetson Orin Nano 8 GB. A complete launch from the current tester package, and any other Jetson configuration, remain unverified. Read the tester guide and release notes before trying the beta.</p>
+        <p class="mono status-k"><i class="dot dot-off" aria-hidden="true"></i>Not verified</p>
+        <p>The reference is one Jetson Orin Nano Super with 8 GB. Other boards and independent installations haven’t been verified. No accuracy, speed or reliability is guaranteed.</p>
       </div>
       <div class="status-row">
         <p class="mono status-k"><i class="dot dot-on" aria-hidden="true"></i>What leaves the device</p>
-        <p>Core inference and incident storage are local. External alert channels are disabled by default; enabling Telegram sends selected alert information to that external service. This website does not connect to your camera.</p>
+        <p>Detection, tracking and case storage run on the Jetson. External notifications are off by default. If you turn on a channel such as Telegram, the details you choose go to that service. This website never connects to your camera.</p>
       </div>
     </div>
 
     <ul class="links">
-      <li><a href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance" target="_blank" rel="noopener"><span class="mono">01</span><b>Explore the source</b><small>Architecture, implementation and tests.</small><i aria-hidden="true">↗</i></a></li>
-      <li><a href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/blob/master/packaging/beta-install/QUICKSTART.md" target="_blank" rel="noopener"><span class="mono">02</span><b>Read the tester guide</b><small>Reference hardware, setup and validation gates.</small><i aria-hidden="true">↗</i></a></li>
-      <li><a href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/releases/tag/v2.0.0-beta.1" target="_blank" rel="noopener"><span class="mono">03</span><b>Follow the beta</b><small>What changed and what is still being tested.</small><i aria-hidden="true">↗</i></a></li>
-      <li><a href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/wiki/Status-and-limitations" target="_blank" rel="noopener"><span class="mono">04</span><b>Status and limitations</b><small>The known limits, kept current in the wiki.</small><i aria-hidden="true">↗</i></a></li>
+      <li><a href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance" target="_blank" rel="noopener"><b>Explore the source</b><small>Architecture, implementation and tests.</small><i aria-hidden="true">↗</i></a></li>
+      <!--release:project-links-->
+<li><a href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/releases/tag/v2.0.0-beta.2" target="_blank" rel="noopener"><b>Get Beta 2</b><small>The v2.0.0-beta.2 prerelease and its tester package.</small><i aria-hidden="true">↗</i></a></li>
+<li><a href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/blob/v2.0.0-beta.2/packaging/beta-install/QUICKSTART.md" target="_blank" rel="noopener"><b>Read the Beta 2 guide</b><small>Prerequisites, setup and checks for this release.</small><i aria-hidden="true">↗</i></a></li>
+<li><a href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/blob/v2.0.0-beta.2/docs/RELEASE_NOTES_v2.0.0-beta.2.md" target="_blank" rel="noopener"><b>Read the release notes</b><small>What changed, what ran and what didn’t.</small><i aria-hidden="true">↗</i></a></li>
+<li><a href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/blob/v2.0.0-beta.2/docs/RELEASE_NOTES_v2.0.0-beta.2.md#still-missing-nothing-here-is-claimed" target="_blank" rel="noopener"><b>Known limits</b><small>What is still missing or untested in Beta 2.</small><i aria-hidden="true">↗</i></a></li>
+<li><a href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/blob/v2.0.0-beta.2/packaging/beta-install/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener"><b>Third-party notices</b><small>The licenses of what the package downloads and builds.</small><i aria-hidden="true">↗</i></a></li>
+<!--/release:project-links-->
     </ul>
+
+    <div class="faq" id="faq">
+      <h3>Before you try it</h3>
+      <div class="drawers">
+        <details class="drawer"><summary><span>Do I need a Jetson to try the demo?</span></summary><div class="drawer-body"><p>No. The walkthrough and the dashboard demo both run in your browser, on scripted data.</p></div></details>
+        <details class="drawer"><summary><span>Do I need to enroll a face?</span></summary><div class="drawer-body"><p>No. Core monitoring works without any enrollment. Face matching is optional and experimental, and it only uses people who agreed to be enrolled.</p></div></details>
+        <details class="drawer"><summary><span>Does the camera upload video?</span></summary><div class="drawer-body"><p>This demo uses scripted data. On your Jetson, Sentinel processes the stream locally. External notifications are off by default. Your camera may have separate network or cloud settings. Check them in the camera app.</p></div></details>
+        <details class="drawer"><summary><span>Why might chat say experimental?</span></summary><div class="drawer-body"><!--release:faq-chat-->
+<p>Approval belongs to one exact setup: the build, the device, the model files, the stream and the features that are on. In Beta 2 that means Setup B on the reference device. Any other launch with chat is an experimental validation run, and the dashboard labels it that way.</p>
+<!--/release:faq-chat--></div></details>
+        <details class="drawer"><summary><span>Can chat move my camera?</span></summary><div class="drawer-body"><p>No. Chat can explain a picture. Moving a compatible camera is a separate manual tool, used while monitoring is stopped.</p></div></details>
+        <details class="drawer"><summary><span>Can I count different people?</span></summary><div class="drawer-body"><p>No. A case records stays and gaps, so it can give a minimum number of visits. It can’t tell whether two visits were the same person.</p></div></details>
+        <details class="drawer"><summary><span>What happens if the stream stops?</span></summary><div class="drawer-body"><p>The last picture is marked stale, with the time it was taken. A zone rule can’t open a new case from it. A gap in the video is never treated as proof that nobody was there.</p></div></details>
+      </div>
+    </div>
   </section>
 </main>
 
 <footer class="foot">
   <p class="foot-big">Stay close to what matters.</p>
   <div class="foot-row">
-    <p><a class="mark" href="#top"><span class="mark-dot" aria-hidden="true"></span>SENTINEL<sup>v2</sup></a><br>A project by Hemkesh.<br>Experimental, local-first, open source.</p>
-    <p><a href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/blob/master/LICENSE" target="_blank" rel="noopener">MIT project code ↗</a><br>Third-party models and dependencies have their own licenses.<br>Illustrative scenes and synthetic demo data are labeled throughout.</p>
+    <p><a class="mark" href="#top"><span class="mark-dot" aria-hidden="true"></span>SENTINEL<sup>v2</sup></a><br>A project by <a href="https://github.com/hemkesh2021-dotcom" target="_blank" rel="noopener">Hemkesh</a>.<br><!--release:footer-line-->Beta 2, an open-source prerelease. Local-first.<!--/release:footer-line--></p>
+    <p><a href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/blob/master/LICENSE" target="_blank" rel="noopener">MIT project code ↗</a><br>The MIT license covers Sentinel’s own code. Models and other components have their own licenses.<br>This page uses three.js (MIT), Instrument Serif and IBM Plex (SIL Open Font License).</p>
     <p><a href="#top">Back to top ↑</a></p>
   </div>
 </footer>
 
 <script>window.SENTINEL_SITE = Object.assign({"three":"assets/three.min.js","dashboard":"dashboard.html","posters":"posters/"}, { trackLabel: function (a) { return "Track " + a.track; } });</script>
 <script src="assets/courtyard.js"></script>
+<script src="assets/page.js"></script>
 <script src="assets/track-replay.js"></script>
 <script src="assets/hardware.js"></script>
 <script src="assets/film.js"></script>
+<script src="assets/doorway.js"></script>
+<script src="assets/ask.js"></script>
+<script src="assets/positioning.js"></script>
 <script src="assets/site.js"></script>
 </body>
 </html>

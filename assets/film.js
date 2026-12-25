@@ -4,7 +4,8 @@
      C  screen passes that carry the frame between them (an iris through the lens).
    What is shown is a pure function of progress p in [0,1] (plus a small idle drift that `calm` turns off), so the
    scroll position, the chapter buttons and the recorder all drive the same thing. Copy lives in the page: this file
-   only moves the elements it finds under `overlay` by their data-k names. Every colour here is a final sRGB value. */
+   only moves the elements it finds under `overlay` by their data-k names. Every colour here is a final sRGB value,
+   written as it is on the dark ground; setPalette("light") turns the same drawing into deep green ink on porcelain. */
 (function (root) {
   "use strict";
 
@@ -18,6 +19,18 @@
   const smooth = (k) => k * k * (3 - 2 * k);
   const lerp = (a, b, k) => a + (b - a) * k;
   const easeInOut = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+  // ---------------------------------------------------------------- the two papers
+  const PAPER = {
+    dark: { bg: 0x080d0d, fill: [0.0314, 0.051, 0.051], shade: [0.012, 0.016, 0.018], shadeK: 1, gain: 1 },
+    light: { bg: 0xf3efe6, fill: [0.9529, 0.9373, 0.902], shade: [0.09, 0.17, 0.14], shadeK: 0.42, gain: 1.4 },      // gain: fine ink needs a little more of itself on a bright ground
+  };
+  const ACCENT = { 0xb4eed0: 0x0b6248, 0x86cfdc: 0x0c5f73, 0xbfe3d1: 0x1d7257, 0xbee9d3: 0x0b6248, 0xd9f6e7: 0x0c2a20, 0x9cc4b1: 0x3c7a63, 0xd6efe2: 0x12402f, 0xcfe3d9: 0x1b4a39 };
+  function inkFor(hex) {  // the brighter a dot was on the dark ground, the deeper its ink on the light one
+    if (ACCENT[hex] != null) return ACCENT[hex];
+    const l = (0.3 * (hex >> 16) + 0.59 * ((hex >> 8) & 255) + 0.11 * (hex & 255)) / 255, k = smooth(clamp01((l - 0.3) / 0.62));
+    const part = (a, b) => Math.round(255 * lerp(a, b, k));
+    return (part(0.47, 0.06) << 16) | (part(0.56, 0.17) << 8) | part(0.52, 0.13);
+  }
   function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
   // ---------------------------------------------------------------- shaders
@@ -88,36 +101,44 @@
     const low = opts.quality === "low";
     const clock = opts.clock || (() => performance.now() / 1000);
     let calm = !!opts.calm;
-    const SAGE = 0xb4eed0, CYAN = 0x86cfdc, BG = new THREE.Color(0x080d0d);
+    const SAGE = 0xb4eed0, CYAN = 0x86cfdc;
+    let tone = opts.palette === "light" ? "light" : "dark";
+    const BG = new THREE.Color(PAPER[tone].bg), tints = [];
+    const tint = (color, hex) => { tints.push([color, hex]); return color.set(tone === "light" ? inkFor(hex) : hex); };   // every colour, remembered so that the paper can change
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
     renderer.autoClear = false;
     let cw = 2, ch = 2, dpr = 1, aspect = 1;
     const dprCap = low ? 1.75 : 2;
+    // How the page uses this picture: with the caption over its left side (the default), or in a box of its own above or beside the
+    // caption. top and bottom are the strips the page's bar and small print need, so nothing that has to be read goes there.
+    const OVER = { over: true, top: 0, bottom: 0 };
+    let room = OVER, tall = false, spare = 1, drop = 0;
     const rect = { x: 0, y: 0, w: 1, h: 1 }, shift = { x: 0, y: 0 };
 
     // ---- materials: every world has a shared set of uniforms; each material keeps its colour, size and opacity
     const uniformsFor = () => ({ uTime: { value: 0 }, uDust: { value: 0 }, uWorld: { value: 1 }, uDpr: { value: 1 }, uFocal: { value: 1000 }, uNear0: { value: 0 }, uNear1: { value: 0 },
       uReveal: { value: 1 }, uClip: { value: new THREE.Matrix4() }, uIris: { value: new THREE.Vector3(0, 0, 1e9) } });
     const UA = uniformsFor(), UB = uniformsFor();
+    UA.uWorld.value = PAPER[tone].gain;
     const share = (U, own) => Object.assign({ uWorld: U.uWorld, uNear0: U.uNear0, uNear1: U.uNear1, uReveal: U.uReveal, uClip: U.uClip, uIris: U.uIris }, own);
     function pointsMat(U, o) {
       return new THREE.ShaderMaterial({
-        uniforms: share(U, { uColor: { value: new THREE.Color(o.color) }, uOpacity: { value: o.opacity == null ? 1 : o.opacity }, uSize: { value: o.size || 1.3 },
+        uniforms: share(U, { uColor: { value: tint(new THREE.Color(), o.color) }, uOpacity: { value: o.opacity == null ? 1 : o.opacity }, uSize: { value: o.size || 1.3 },
           uDpr: U.uDpr, uFocal: U.uFocal, uSpacing: { value: o.spacing || 0 }, uLit: { value: o.lit || 0 }, uGrow: { value: o.grow ? 1 : 0 }, uTime: U.uTime, uDust: U.uDust, uRevealOn: { value: o.reveal ? 1 : 0 } }),
         vertexShader: POINT_VERT, fragmentShader: POINT_FRAG, transparent: true, depthWrite: false, depthTest: false,
       });
     }
     function lineMat(U, o) {
       return new THREE.ShaderMaterial({
-        uniforms: share(U, { uColor: { value: new THREE.Color(o.color) }, uOpacity: { value: o.opacity == null ? 1 : o.opacity },
+        uniforms: share(U, { uColor: { value: tint(new THREE.Color(), o.color) }, uOpacity: { value: o.opacity == null ? 1 : o.opacity },
           uDash: { value: o.dash || 0 }, uGap: { value: o.gap || 0 }, uRevealOn: { value: o.reveal ? 1 : 0 } }),
         vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, transparent: true, depthWrite: false, depthTest: false,
       });
     }
     function fillMat(U, o) {
       return new THREE.ShaderMaterial({
-        uniforms: share(U, { uColor: { value: new THREE.Color(o.color) }, uOpacity: { value: o.opacity == null ? 1 : o.opacity },
+        uniforms: share(U, { uColor: { value: tint(new THREE.Color(), o.color) }, uOpacity: { value: o.opacity == null ? 1 : o.opacity },
           uRadial: { value: o.radial ? 1 : 0 }, uRevealOn: { value: o.reveal ? 1 : 0 } }),
         vertexShader: FILL_VERT, fragmentShader: FILL_FRAG, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
       });
@@ -209,6 +230,7 @@
     const cardRim = new THREE.Mesh(new THREE.PlaneGeometry(CARD_W + 0.008, CARD_H + 0.008), new THREE.MeshBasicMaterial({ color: 0x9cc4b1, transparent: true, depthTest: false, depthWrite: false }));
     const cardPic = new THREE.Mesh(new THREE.PlaneGeometry(CARD_W, CARD_H), new THREE.MeshBasicMaterial({ map: cardTex, transparent: true, depthTest: false, depthWrite: false }));
     cardRim.renderOrder = 1; cardPic.renderOrder = 2; cardRim.position.z = -0.001;
+    tint(cardRim.material.color, 0x9cc4b1);
     card.add(cardRim, cardPic); card.traverse((o) => o.layers.set(1)); card.visible = false; A.add(card);
     const STREAM_N = low ? 3200 : 6500;
     const streamGeo = new THREE.BufferGeometry();
@@ -242,8 +264,11 @@
     const stream = noCull(new THREE.Points(streamGeo, streamMat)); stream.layers.set(1); stream.visible = false; A.add(stream);
     function fillStream() {  // dots wherever the frame is lit, in its own colours
       const g = cardCan.getContext("2d"), W2 = cardCan.width, H2 = cardCan.height, px = g.getImageData(0, 0, W2, H2).data;
-      const cand = [];
-      for (let y = 0; y < H2; y += 2) for (let x = 0; x < W2; x += 2) { const o = (y * W2 + x) * 4, l = (0.3 * px[o] + 0.59 * px[o + 1] + 0.11 * px[o + 2]) / 255; if (l > 0.16) cand.push(o, l); }
+      const cand = [], onLight = tone === "light";
+      for (let y = 0; y < H2; y += 2) for (let x = 0; x < W2; x += 2) {
+        const o = (y * W2 + x) * 4, lum = (0.3 * px[o] + 0.59 * px[o + 1] + 0.11 * px[o + 2]) / 255, l = onLight ? (0.93 - lum) * 1.2 : lum;   // on porcelain the picture is where the ink is
+        if (l > 0.16) cand.push(o, l);
+      }
       const r = rng(11), uv = streamGeo.attributes.aUV.array, col = streamGeo.attributes.aColor.array, al = streamGeo.attributes.aAlpha.array, sd = streamGeo.attributes.aSeed.array;
       for (let i = 0; i < STREAM_N && cand.length; i += 1) {
         let o = 0, l = 0;
@@ -259,6 +284,7 @@
     const ARC_N = 72, arcGeo = new THREE.BufferGeometry();
     arcGeo.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(ARC_N * 3), 3));
     const arc = noCull(new THREE.Line(arcGeo, new THREE.LineDashedMaterial({ color: CYAN, dashSize: 0.05, gapSize: 0.045, transparent: true, opacity: 0, depthWrite: false, depthTest: false })));
+    tint(arc.material.color, CYAN);
     A.add(arc);
     const arcCurve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3());
 
@@ -326,13 +352,13 @@
     // ======================================================================= C: the screen passes
     const camC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const screenMat = (mode) => new THREE.ShaderMaterial({
-      uniforms: { uIris: UB.uIris, alpha: { value: 1 } },
+      uniforms: { uIris: UB.uIris, alpha: { value: 1 }, uTint: { value: new THREE.Vector3().fromArray(PAPER[tone][mode]) } },
       vertexShader: "void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }",
       fragmentShader: mode === "fill"
-        ? "uniform vec3 uIris; uniform float alpha; void main(){ if (distance(gl_FragCoord.xy, uIris.xy) > uIris.z) discard; gl_FragColor = vec4(0.0314, 0.051, 0.051, alpha); }"
-        : `uniform vec3 uIris; uniform float alpha; void main(){ float d = distance(gl_FragCoord.xy, uIris.xy); if (d > uIris.z) discard;
+        ? "uniform vec3 uIris, uTint; uniform float alpha; void main(){ if (distance(gl_FragCoord.xy, uIris.xy) > uIris.z) discard; gl_FragColor = vec4(uTint, alpha); }"
+        : `uniform vec3 uIris, uTint; uniform float alpha; void main(){ float d = distance(gl_FragCoord.xy, uIris.xy); if (d > uIris.z) discard;
              float k = smoothstep(uIris.z * 0.6, uIris.z, d); float lip = smoothstep(uIris.z - 3.0, uIris.z - 1.0, d);
-             gl_FragColor = vec4(0.012, 0.016, 0.018, max(k * k * 0.82 * alpha, lip * 0.6 * alpha)); }`,
+             gl_FragColor = vec4(uTint, max(k * k * 0.82 * alpha, lip * 0.6 * alpha)); }`,
       transparent: true, depthTest: false, depthWrite: false,
     });
     const C1 = new THREE.Scene(), C2 = new THREE.Scene();
@@ -341,7 +367,7 @@
 
     // ======================================================================= layout
     const tanH = (fov) => Math.tan((fov * Math.PI) / 360);
-    const fit = (sx, sy, fov) => Math.max(sy / (2 * tanH(fov)), sx / (2 * tanH(fov) * aspect));
+    const fit = (sx, sy, fov) => Math.max((sy * spare) / (2 * tanH(fov)), sx / (2 * tanH(fov) * aspect));
     const orbit = (tx, ty, tz, az, el, d, fov) => ({ pos: new THREE.Vector3(tx + d * Math.sin(az) * Math.cos(el), ty + d * Math.sin(el), tz + d * Math.cos(az) * Math.cos(el)), tgt: new THREE.Vector3(tx, ty, tz), fov });
     // B's poses, in the yard's own coordinates (x right, z away from the camera): the field study, and closer in
     const YC = [[G.YARD.left, 0, G.NEAR], [G.YARD.right, 0, G.NEAR], [G.YARD.right, 0, G.YARD.back], [G.YARD.left, 0, G.YARD.back],
@@ -359,24 +385,34 @@
     const PB = {};
     function resize() {
       const w = Math.max(2, canvas.clientWidth), h = Math.max(2, canvas.clientHeight);
-      const want = Math.min(opts.pixelRatio || root.devicePixelRatio || 1, dprCap);
-      if (w === cw && h === ch && want === dpr) return;
-      cw = w; ch = h; dpr = want; aspect = cw / ch;
+      const want = Math.min(opts.pixelRatio || root.devicePixelRatio || 1, dprCap), use = (opts.room && opts.room()) || OVER;
+      if (w === cw && h === ch && want === dpr && use === room) return;
+      cw = w; ch = h; dpr = want; aspect = cw / ch; room = use;
       renderer.setPixelRatio(dpr); renderer.setSize(cw, ch, false);
       UA.uDpr.value = UB.uDpr.value = dpr;
-      const tall = aspect < 1.05;
-      shift.x = tall ? 0 : cw * 0.11; shift.y = tall ? 0 : -ch * 0.055;
-      if (tall) { rect.w = cw - 24; rect.h = (rect.w * FH) / FW; rect.x = 12; rect.y = Math.round((ch - rect.h) / 2); }
-      else { rect.h = Math.min(ch * 0.6, ((cw * 0.76) * FH) / FW); rect.w = (rect.h * FW) / FH; rect.x = (cw - rect.w) / 2 + shift.x * 0.85; rect.y = (ch - rect.h) / 2 + shift.y - ch * 0.02; }
+      const own = !room.over, y0 = room.top, y1 = ch - room.bottom, clear = Math.max(60, y1 - y0);
+      tall = own ? cw / clear < 1.12 : aspect < 1.05; spare = own ? ch / clear : 1;
+      shift.x = own || tall ? 0 : cw * 0.11; shift.y = own ? (y0 + y1 - ch) / 2 : tall ? 0 : -ch * 0.055;
+      if (own) { rect.w = Math.min(cw - 24, ((clear - 36) * FW) / FH); rect.h = (rect.w * FH) / FW; rect.x = (cw - rect.w) / 2; rect.y = Math.round(y0 + 26 + (clear - 36 - rect.h) / 2); }
+      else if (tall) { rect.w = cw - 24; rect.h = (rect.w * FH) / FW; rect.x = 12; rect.y = Math.round((ch - rect.h) / 2); }
+      else { rect.h = Math.min(ch * 0.6, ((cw * 0.76) * FH) / FW); rect.w = (rect.h * FW) / FH; rect.x = (cw - rect.w) / 2 + shift.x * 0.85; rect.y = Math.max((ch - rect.h) / 2 + shift.y - ch * 0.02, room.top ? room.top + 28 : 0); }
       const b = board.position;
       if (!tall) {
-        P.pair = orbit(0.03, 0.5, 0.05, 0.1, 0.17, fit(4.3, 1.75, 30), 30);
+        const sky = own ? 50 : 0, unit = Math.min(cw / 4.3, (clear - sky) / 1.75);      // in a box of its own, the two labels get a strip above the hardware
+        const snug = own ? (1.75 * clear) / (clear - sky) : room.top ? (1.75 * ch) / (clear - 60) : 1.75;      // on a wide, short window it fits between the bar and the small print
+        P.pair = orbit(0.03, 0.5 + sky / 2 / unit, 0.05, 0.1, 0.17, fit(4.3, snug, 30), 30);
         P.hand = orbit(0.0, 0.66, 0.1, 0.3, 0.25, fit(4.4, 2.8, 30), 30);
-        P.dock = orbit(b.x + 0.22, 0.5, b.z + 0.05, -0.42, 0.46, fit(2.9, 1.95, 30), 30);
+        const near = clamp01((190 - clear) / 60);      // little room, as on a short phone: closer in
+        P.dock = own ? orbit(b.x + 0.08, 0.52 - 0.18 * near, b.z, -0.36, 0.4, fit(2.0, 1.72 - 0.4 * near, 30), 30) : orbit(b.x + 0.22, 0.5, b.z + 0.05, -0.42, 0.46, fit(2.9, 1.95, 30), 30);
       } else {
         P.pair = orbit(-0.05, 0.62, 0.1, 0.92, 0.36, fit(3.3, 3.6, 36), 36);
         P.hand = orbit(0.1, 0.62, 0.1, 0.95, 0.38, fit(3.1, 3.6, 36), 36);
         P.dock = orbit(b.x + 0.12, 0.42, b.z, -0.2, 0.28, fit(1.5, 1.6, 36), 36);
+      }
+      drop = 0;
+      if (room.over && room.top && !tall) {      // and starts below the bar
+        camA.position.copy(P.pair.pos); camA.lookAt(P.pair.tgt); camA.updateMatrixWorld(true); pinhole(camA, ch / 2 / tanH(P.pair.fov), cw / 2 + shift.x, ch / 2 + shift.y, cw, ch);
+        drop = Math.max(0, room.top + 8 - toScreen(v1.set(camObj.position.x, CU.headY + 0.62, camObj.position.z), camA)[1]);
       }
       dock.set(b.x - 0.1, board.userData.top + 0.015 + (CARD_H * CARD_DOCK) / 2, b.z - 0.06);
       P.far = { pos: L0.clone().addScaledVector(LD, 2.4), tgt: L0.clone(), fov: P.pair.fov };
@@ -386,8 +422,8 @@
       const pts = arcCurve.getPoints(ARC_N - 1), pa = arcGeo.attributes.position;
       pts.forEach((v, i) => pa.setXYZ(i, v.x, v.y, v.z)); pa.needsUpdate = true; arc.computeLineDistances();
       camA.aspect = aspect;
-      const boxIso = tall ? [cw * 0.04, ch * 0.13, cw * 0.96, ch * 0.92] : [cw * 0.3, ch * 0.1, cw * 0.97, ch * 0.88];
-      const boxNear = tall ? [cw * 0.1, ch * 0.2, cw * 0.9, ch * 0.86] : [cw * 0.4, ch * 0.2, cw * 0.9, ch * 0.82];
+      const boxIso = own ? [cw * 0.05, y0 + clear * 0.02, cw * 0.95, y1 - clear * 0.02] : tall ? [cw * 0.04, ch * 0.13, cw * 0.96, ch * 0.92] : [cw * 0.3, ch * 0.1, cw * 0.97, ch * 0.88];
+      const boxNear = own ? [cw * 0.12, y0 + clear * 0.14, cw * 0.88, y1 - clear * 0.03] : tall ? [cw * 0.1, ch * 0.2, cw * 0.9, ch * 0.86] : [cw * 0.4, ch * 0.2, cw * 0.9, ch * 0.82];
       PB.iso = fitLook(0.62, 0.58, 30, [0.35, 0.9, 6.1], YC, boxIso);
       PB.near = fitLook(0.52, 0.52, 19, [-2.0, 0.9, 6.3], NEARC, boxNear);
       place();
@@ -400,16 +436,16 @@
       const n = el[k]; if (!n) return;
       const o = opacity < 0.01 ? 0 : opacity;
       n.style.opacity = o.toFixed(3); n.style.visibility = o ? "visible" : "hidden";
-      if (x != null && o) { const w = n._w || (n._w = n.offsetWidth || 1); n.style.transform = `translate(${Math.max(8, Math.min(x, cw - w - 8)).toFixed(1)}px, ${(n.classList.contains("fl-pin") ? Math.max(y, 132) : y).toFixed(1)}px)`; }
+      if (x != null && o) { const w = n._w || (n._w = n.offsetWidth || 1), low = room.bottom ? ch - room.bottom - 4 : Infinity; n.style.transform = `translate(${Math.max(8, Math.min(x, cw - w - 8)).toFixed(1)}px, ${(n.classList.contains("fl-pin") ? Math.max(Math.min(y, low), room.over ? 132 : room.top + 62) : Math.min(y, low - 16)).toFixed(1)}px)`; }
     };
     function place() {
       for (const k in el) el[k]._w = 0;
       if (el.frame) Object.assign(el.frame.style, { left: rect.x + "px", top: rect.y + "px", width: rect.w + "px", height: rect.h + "px" });
-      if (overlay) { overlay.style.setProperty("--frame-bottom", rect.y + rect.h + "px"); overlay.style.setProperty("--frame-top", rect.y + "px"); overlay.dataset.tall = aspect < 1.05 ? "1" : "0"; }
+      if (overlay) { overlay.style.setProperty("--frame-bottom", rect.y + rect.h + "px"); overlay.style.setProperty("--frame-top", rect.y + "px"); overlay.dataset.tall = tall ? "1" : "0"; }
     }
     const v0 = new THREE.Vector3(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), tgtV = new THREE.Vector3();
     const toScreen = (v, cam) => { v0.copy(v).project(cam); return [(v0.x * 0.5 + 0.5) * cw, (-v0.y * 0.5 + 0.5) * ch]; };
-    const TIME = [[0.33, 9.6], [0.4, 10.9], [0.58, 12.4], [0.7, 14.8]];
+    const TIME = [[0.33, 9.6], [0.4, 10.9], [0.58, 12.4], [0.7, opts.openAt || 14.8]];   // the last picture is the frame that opened the case
     function timeAt(p) {
       if (p <= TIME[0][0]) return TIME[0][1];
       for (let i = 1; i < TIME.length; i += 1) if (p <= TIME[i][0]) return lerp(TIME[i - 1][1], TIME[i][1], (p - TIME[i - 1][0]) / (TIME[i][0] - TIME[i - 1][0]));
@@ -449,7 +485,7 @@
     }
 
     function compose(p, now) {
-      const tall = aspect < 1.05, idle = calm ? 0 : 1;
+      const idle = calm ? 0 : 1;
       const t = timeAt(p), mark = smooth(seg(p, 0.575, 0.61)) * (1 - smooth(seg(p, 0.7, 0.72))), zone = smooth(seg(t, 13.7, 14.5));
       const { who } = setYard(t, zone, mark);
       const eStart = 1 - smooth(seg(p, 0.05, 0.15)), eDock = 0.75 * smooth(seg(p, 0.84, 0.885)) * (1 - smooth(seg(p, 0.93, 0.975)));
@@ -476,8 +512,8 @@
         pos.x += idle * 0.07 * Math.sin(now * 0.29); pos.y += idle * 0.03 * Math.sin(now * 0.21 + 2);
       }
       camA.position.copy(pos); camA.fov = fov; camA.lookAt(tgt); camA.updateMatrixWorld(true);
-      const aside = p < 0.765 ? cw * 0.06 * kTurn * (1 - smooth(seg(kPush, 0.25, 0.8))) * (tall ? 0 : 1) : 0;
-      pinhole(camA, ch / 2 / tanH(fov), cw / 2 + shift.x + aside, ch / 2 + shift.y, cw, ch);
+      const aside = p < 0.765 ? cw * 0.06 * kTurn * (1 - smooth(seg(kPush, 0.25, 0.8))) * (tall || !room.over ? 0 : 1) : 0;
+      pinhole(camA, ch / 2 / tanH(fov), cw / 2 + shift.x + aside, ch / 2 + shift.y + drop * (1 - kTurn), cw, ch);
       UA.uFocal.value = (ch / 2 / tanH(fov)) * dpr;
       UA.uNear0.value = kPush > 0 && p < 0.765 ? 0.1 : 0; UA.uNear1.value = kPush > 0 && p < 0.765 ? 0.34 : 0;
       const look = p < 0.765 ? kTurn : 1 - smooth(seg(p, 0.765, 0.86));
@@ -519,7 +555,7 @@
       frustum.material.uniforms.uOpacity.value = 0.42 * study * (1 - 0.6 * n); apex.material.uniforms.uOpacity.value = 0.95 * study;
       glow.material.uniforms.uOpacity.value = 0.05 + 0.08 * mark;
       UB.uIris.value.set(sx * dpr, (ch - sy) * dpr, rIris >= 1e8 ? 1e9 : rIris * dpr);
-      UB.uWorld.value = 1 - smooth(seg(p, 0.752, 0.765));
+      UB.uWorld.value = (1 - smooth(seg(p, 0.752, 0.765))) * PAPER[tone].gain;
       // ---- the card: it appears over the frame as the yard folds back into it, then travels to the board
       const held = v2;
       {
@@ -532,7 +568,7 @@
       if (S.card) {
         if (!cardDrawn) {
           const g = cardCan.getContext("2d"); g.setTransform(2, 0, 0, 2, 0, 0);
-          yard.render(g, yard.sample(TIME[TIME.length - 1][1]), { view: yard.CAMERA, annotations: true, zoneStrength: 1 });
+          yard.render(g, yard.sample(TIME[TIME.length - 1][1]), { view: yard.CAMERA, annotations: true, zoneStrength: 1, palette: tone });
           cardTex.needsUpdate = true; cardDrawn = true;
         }
         if (!stream.userData.filled) { fillStream(); stream.userData.filled = true; }
@@ -567,20 +603,27 @@
       const fade = (x0, x1, x2, x3) => seg(p, x0, x1) * (1 - seg(p, x2, x3));
       const hc = toScreen(v1.set(camObj.position.x, 1.26 + lift.head, camObj.position.z), camA), bc = toScreen(v1.set(board.position.x, 0.52 + lift.sink, board.position.z), camA);
       const early = 1 - seg(p, 0.07, 0.11);
+      if (room.over && hc[1] < 132) {      // the bar leaves no room above the camera: its pin slides down the shoulder of the head, not onto its face
+        v2.set(camObj.position.x, CU.headY + lift.head, camObj.position.z);
+        const c = toScreen(v2, camA), r = 0.42 / wppAt(v2), up = Math.max(0, c[1] - 132 - Math.max(0, c[1] - r - hc[1]));
+        hc[0] += Math.sqrt(Math.max(0, r * r - up * up));
+      }
       show("capture", early, hc[0], hc[1]); show("process", early, bc[0], bc[1]);
       show("frame", seg(p, 0.315, 0.335) * (1 - seg(p, 0.76, 0.77)) * (1 - smooth(clamp01(a * 2))));
       show("depth", smooth(clamp01(a * 2.5)));
-      if (el.cam) { const c = toScreen(v1.set(0, G.CAM_H, 0), camB); show("cam", study * (c[0] > 0 && c[0] < cw && c[1] > 0 && c[1] < ch ? 1 : 0), c[0] + 10, c[1] - 6); }
+      if (el.cam) { const c = toScreen(v1.set(0, G.CAM_H, 0), camB); const edge = room.over ? ch - 96 : ch - room.bottom - 22; show("cam", study * clamp01((edge - c[1]) / 30) * (c[0] > 0 && c[0] < cw - 60 && c[1] > 0 ? 1 : 0), c[0] + 10, c[1] - 6); }      // gone before it reaches the controls
+      let beside = Infinity;      // where the person begins, so that a label can stop before them
       if (who && el.track && mark > 0.01) {
         let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
         const pp = person.geometry.attributes.position.array, count = person.geometry.drawRange.count;
         for (let i = 0; i < count * 3; i += 9) { const q = toScreen(v0.set(pp[i], pp[i + 1], pp[i + 2]), camB); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
-        const pad = 8;
+        beside = x0; const pad = 8;
         Object.assign(el.track.style, { width: (x1 - x0 + 2 * pad).toFixed(1) + "px", height: (y1 - y0 + 1.6 * pad).toFixed(1) + "px" });
         el.track.style.opacity = mark.toFixed(3); el.track.style.visibility = "visible";
         el.track.style.transform = `translate(${(x0 - pad).toFixed(1)}px, ${(y0 - pad).toFixed(1)}px)`;
       } else show("track", 0);
-      if (el.event) { const z = toScreen(v1.set(Z.x1, 0, -Z.z1), camB); show("event", fade(0.668, 0.682, 0.735, 0.75), z[0] - 6, z[1] + 12); }
+      if (el.event) { const z = toScreen(v1.set(Z.x1, 0, -Z.z1), camB); const own = !room.over && beside < Infinity, w = own ? el.event._w || el.event.offsetWidth : 0, x = own ? Math.min(z[0] - 6, beside - w - 12) : z[0] - 6;
+        if (own) el.event.style.borderLeftColor = x < z[0] - 14 ? "transparent" : ""; show("event", fade(0.668, 0.682, 0.735, 0.75), x, z[1] + 12); }
       const am = toScreen(arcCurve.getPoint(0.42), camA);
       show("stream", fade(0.835, 0.86, 0.9, 0.925), am[0], am[1]);
       if (el.record) {
@@ -598,7 +641,7 @@
       if (S.back > 0.003) { fill.material.uniforms.alpha.value = S.back; renderer.render(C1, camC); }
       if (S.showB) {
         renderer.clearDepth(); renderer.render(B, camB);
-        if (S.shade > 0.003) { shade.material.uniforms.alpha.value = S.shade; renderer.render(C2, camC); }
+        if (S.shade > 0.003) { shade.material.uniforms.alpha.value = S.shade * PAPER[tone].shadeK; renderer.render(C2, camC); }
       }
       if (S.card) { renderer.clearDepth(); camA.layers.set(1); renderer.render(A, camA); camA.layers.set(0); }
     }
@@ -611,9 +654,18 @@
       pShown = Math.abs(gap) < 0.0004 ? pTarget : pShown + gap * (1 - Math.exp(-dt * 9));
       frame(now);
     }
+    function setPalette(name) {
+      const next = name === "light" ? "light" : "dark";
+      if (next === tone) return;
+      tone = next; BG.set(PAPER[tone].bg); UA.uWorld.value = PAPER[tone].gain;
+      for (const [color, hex] of tints) color.set(tone === "light" ? inkFor(hex) : hex);
+      fill.material.uniforms.uTint.value.fromArray(PAPER[tone].fill); shade.material.uniforms.uTint.value.fromArray(PAPER[tone].shade);
+      cardDrawn = false; stream.userData.filled = false;     // the carried frame is redrawn on the new paper
+      if (!running) frame(clock());
+    }
     resize();
     return {
-      beats: BEATS, renderer, stats,
+      beats: BEATS, renderer, stats, setPalette,
       setProgress(p, now) { pTarget = clamp01(p); if (now) pShown = pTarget; },
       get progress() { return pShown; },
       get running() { return running; },

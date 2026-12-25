@@ -1,0 +1,23 @@
+{
+  "targetTag": "v2.0.0-beta.2",
+  "pythonVersion": "2.0.0b2",
+  "testerRevision": 10,
+  "lastPublishedTag": "v2.0.0-beta.1",
+  "state": "launch",
+  "releasedRuntimeIdentity": "9c34b3f0bc073218a4f780a80a9f9e0971a5f3e3d9c90ea89ef5335625d9ecda",
+  "setupA": { "approved": false, "basis": null, "runtimeIdentity": null, "evidence": null },
+  "setupB": { "approved": true, "basis": "extension", "runtimeIdentity": "9c34b3f0bc073218a4f780a80a9f9e0971a5f3e3d9c90ea89ef5335625d9ecda", "evidence": "https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/blob/v2.0.0-beta.2/docs/RELEASE_NOTES_v2.0.0-beta.2.md#visual-chat-what-is-and-is-not-claimed" },
+  "faceRecognition": "experimental",
+  "trackRetention": "experimental",
+  "demoInterface": "beta.1",
+  "releaseUrl": "https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/releases/tag/v2.0.0-beta.2",
+  "taggedGuideUrl": "https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/blob/v2.0.0-beta.2/packaging/beta-install/QUICKSTART.md",
+  "packageName": "sentinel-personal-beta-949da67-mod4d6bbc1-r10.tar.gz",
+  "packageUrl": "https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/releases/download/v2.0.0-beta.2/sentinel-personal-beta-949da67-mod4d6bbc1-r10.tar.gz",
+  "packageSha256": "0b526aeb02577aa9d99569ca3ecaaad5ca78d26df92044f75fb5d8adb0d31ff0",
+  "publishedAt": "2026-12-25T20:12:27Z",
+  "hostedChecksPassed": true,
+  "maintainerApprovedLaunch": true,
+  "releaseNotesUrl": "https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/blob/v2.0.0-beta.2/docs/RELEASE_NOTES_v2.0.0-beta.2.md",
+  "noticesUrl": "https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/blob/v2.0.0-beta.2/packaging/beta-install/THIRD_PARTY_NOTICES.md"
+}

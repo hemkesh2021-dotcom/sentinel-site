@@ -3,6 +3,7 @@
    two people, drawn as dots and lines (a field study, not a scan: no depth is measured anywhere). Deterministic:
    sample(t) is a pure function of t. Used by the live dashboard (its "camera picture"), the page's field study and
    evidence plate, and the hardware film (which draws the same model in WebGL).
+   Two palettes: pale dots on deep green-black, or deep green ink on warm porcelain. The model never changes with them.
    Contract: shared/CONTRACT.md. No dependencies; classic script (window.SentinelCourtyard) or CommonJS. */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -342,7 +343,23 @@
 
   // ---------------------------------------------------------------- the 2D renderer
   const INK = { bg: "#080d0d", dot: "#a3bcaf", wall: "#93ab9f", line: "#a9c4b6", person: "#d9f6e7", sage: "#b4eed0", ivory: "#eef2ec", muted: "#8d9b95" };
-  const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+  // The pens for each paper. Triples are used as rgba(triple, alpha); gain evens out dark ink on a light ground.
+  const PALETTES = {
+    dark: { name: "dark", bg: INK.bg, vignette: ["rgba(28,40,37,.55)", "rgba(8,13,13,0)"], dot: INK.dot, wall: INK.wall, leaf: "#a9c6b7", person: INK.person,
+      line: "169,196,182", accent: "180,238,208", ring: "190,233,211", step: "217,246,231", bracket: "217,239,227", label: "238,242,236",
+      halo: "8,13,13", glow: 0.12, gain: 1, edge: 1 },
+    light: { name: "light", bg: "#f3efe6", vignette: ["rgba(255,254,250,.85)", "rgba(243,239,230,0)"], dot: "#3a574b", wall: "#48645a", leaf: "#1f5a45", person: "#0c2a20",
+      line: "34,64,52", accent: "11,98,72", ring: "11,98,72", step: "11,74,55", bracket: "15,35,28", label: "15,35,28",
+      halo: "243,239,230", glow: 0.1, gain: 1.12, edge: 1.3 },
+  };
+  let paper = PALETTES.dark;                       // the page's choice; a canvas with data-palette keeps its own
+  function setPalette(name) { paper = PALETTES[name] || PALETTES.dark; return paper; }
+  function paletteFor(ctx, name) {
+    const own = ctx && ctx.canvas && ctx.canvas.dataset ? ctx.canvas.dataset.palette : "";
+    return PALETTES[name] || PALETTES[own] || paper;
+  }
+  let MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+  function setFont(stack) { MONO = stack; }
   const P = [0, 0, 0, 0], Q = [0, 0, 0, 0];
 
   function dotsOf(ctx, arr, view, size, alpha, spacing, count) {
@@ -370,58 +387,86 @@
   }
 
   const caches = new Map();
-  function paintStill(ctx, view, k) {  // what never moves: the paving, the walls, the joints, the bench, planter and pot
-    const dot = Math.max(1.05, 1.25 / k);
-    ctx.fillStyle = INK.bg; ctx.fillRect(0, 0, W, H);
+  function ground2D(ctx, pal) {  // the paper itself, with a soft light in the middle
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
     const v = ctx.createRadialGradient(W * 0.5, H * 0.55, 60, W * 0.5, H * 0.55, W * 0.62);
-    v.addColorStop(0, "rgba(28,40,37,.55)"); v.addColorStop(1, "rgba(8,13,13,0)");
+    v.addColorStop(0, pal.vignette[0]); v.addColorStop(1, pal.vignette[1]);
     ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
-    ctx.lineWidth = Math.max(0.7, 1 / k);
-    ctx.strokeStyle = "rgba(169,196,182,.075)"; linesOf(ctx, MODEL.grid, view);
-    ctx.fillStyle = INK.dot; dotsOf(ctx, MODEL.floor, view, dot, 0.4, SPACING);
-    ctx.fillStyle = INK.wall; dotsOf(ctx, MODEL.back, view, dot, 0.34, SPACING); dotsOf(ctx, MODEL.left, view, dot, 0.34, SPACING);
-    if (view.walls.right) dotsOf(ctx, MODEL.right, view, dot, 0.3, SPACING);
-    ctx.strokeStyle = "rgba(169,196,182,.34)"; linesOf(ctx, MODEL.edges, view);
-    if (view.walls.right) linesOf(ctx, MODEL.rightEdges, view);
-    ctx.strokeStyle = "rgba(169,196,182,.42)"; linesOf(ctx, MODEL.propLines, view);
-    ctx.fillStyle = INK.dot; dotsOf(ctx, MODEL.props, view, dot, 0.45, 0);
   }
-  function still(ctx, view) {
-    const m = ctx.getTransform(), k = Math.max(0.25, Math.hypot(m.a, m.b));
-    if (typeof document === "undefined") { paintStill(ctx, view, k); return; }
-    const key = view.id + "@" + k.toFixed(3) + "/" + (view.focal || 0).toFixed(2);
+  function paintStill(ctx, view, k, pal) {  // what never moves: the paving, the walls, the joints, the bench, planter and pot
+    const dot = Math.max(1.05, 1.25 / k), g = pal.gain, e = pal.edge, line = (a) => `rgba(${pal.line},${(a * e).toFixed(3)})`;
+    ground2D(ctx, pal);
+    ctx.lineWidth = Math.max(0.7, 1 / k);
+    ctx.strokeStyle = line(0.075); linesOf(ctx, MODEL.grid, view);
+    ctx.fillStyle = pal.dot; dotsOf(ctx, MODEL.floor, view, dot, 0.4 * g, SPACING);
+    ctx.fillStyle = pal.wall; dotsOf(ctx, MODEL.back, view, dot, 0.34 * g, SPACING); dotsOf(ctx, MODEL.left, view, dot, 0.34 * g, SPACING);
+    if (view.walls.right) dotsOf(ctx, MODEL.right, view, dot, 0.3 * g, SPACING);
+    ctx.strokeStyle = line(0.34); linesOf(ctx, MODEL.edges, view);
+    if (view.walls.right) linesOf(ctx, MODEL.rightEdges, view);
+    ctx.strokeStyle = line(0.42); linesOf(ctx, MODEL.propLines, view);
+    ctx.fillStyle = pal.dot; dotsOf(ctx, MODEL.props, view, dot, 0.45 * g, 0);
+  }
+  function still(ctx, view, pal, paint, at) {   // at: reuse the drawing made for that scale (while zooming, in a magnifier)
+    const m = ctx.getTransform(), k = at || Math.max(0.25, Math.hypot(m.a, m.b)), draw2 = paint || paintStill;
+    if (typeof document === "undefined" || view.live) { draw2(ctx, view, k, pal); return; }   // live: a view that is itself moving
+    const key = view.id + "@" + k.toFixed(3) + "/" + (view.focal || 0).toFixed(2) + "/" + pal.name;
     let c = caches.get(key);
     if (!c) {
       c = document.createElement("canvas"); c.width = Math.round(W * k); c.height = Math.round(H * k);
-      const g = c.getContext("2d"); g.scale(c.width / W, c.height / H); paintStill(g, view, k);
-      if (caches.size > 6) caches.delete(caches.keys().next().value);
+      const g = c.getContext("2d"); g.scale(c.width / W, c.height / H); draw2(g, view, k, pal);
+      if (caches.size > 9) caches.delete(caches.keys().next().value);
       caches.set(key, c);
     }
     ctx.drawImage(c, 0, 0, W, H);
   }
 
-  function zoneOf(ctx, view, strength, k) {
-    const z = ZONE_RECT, s = strength || 0;
+  function zoneOf(ctx, view, strength, k, pal, o) {
+    const z = ZONE_RECT, s = strength || 0, base = o.zoneFill || 0;
     floorPath(ctx, view, [[z.x1, z.z1], [z.x2, z.z1], [z.x2, z.z2], [z.x1, z.z2]]);
-    if (s > 0.01) { ctx.fillStyle = `rgba(180,238,208,${(0.05 + 0.13 * s).toFixed(3)})`; ctx.fill(); }
-    ctx.setLineDash([5, 5]); ctx.lineWidth = Math.max(0.8, 1.1 / k) + s * 0.6;
-    ctx.strokeStyle = `rgba(180,238,208,${(0.42 + 0.48 * s).toFixed(3)})`; ctx.stroke(); ctx.setLineDash([]);
+    if (s > 0.01 || base) { ctx.fillStyle = `rgba(${pal.accent},${Math.max(base, s > 0.01 ? 0.05 + 0.13 * s : 0).toFixed(3)})`; ctx.fill(); }
+    ctx.setLineDash([5, 5]); ctx.lineWidth = Math.max(0.8, 1.1 / k) + Math.max(s, base ? 0.7 : 0) * 0.6;
+    ctx.strokeStyle = `rgba(${pal.accent},${Math.max(base ? 0.8 : 0, 0.42 * pal.edge + 0.48 * s).toFixed(3)})`; ctx.stroke(); ctx.setLineDash([]);
     // the label sits at the corner nearest the viewer
     let best = null;
     for (const [x, zz] of [[z.x1, z.z1], [z.x2, z.z1], [z.x1, z.z2], [z.x2, z.z2]]) if (view.proj(x, 0, zz, P) && (!best || P[1] > best[1])) best = [P[0], P[1]];
     if (best) {
-      ctx.font = `500 11px ${MONO}`; ctx.fillStyle = `rgba(180,238,208,${(0.6 + 0.4 * s).toFixed(3)})`;
-      ctx.fillText("ZONE A", Math.min(W - 60, best[0] + 8), Math.min(H - 8, best[1] - 8));
+      const size = o.labelSize || 11;
+      ctx.font = `500 ${size}px ${MONO}`; ctx.fillStyle = `rgba(${pal.accent},${Math.min(1, (base ? 0.92 : 0.6) + 0.4 * s).toFixed(3)})`;
+      if (o.labelAt === "below") { ctx.textAlign = "right"; ctx.fillText(o.zoneLabel || "ZONE A", best[0] + 14, Math.min(H - 8, best[1] + 10 + size)); ctx.textAlign = "left"; }
+      else ctx.fillText(o.zoneLabel || "ZONE A", Math.min(W - 60, best[0] + 8), Math.min(H - 8, best[1] - 8));
     }
   }
 
-  function personOf(ctx, view, actor, buf, k, o) {
+  // The point the rule checks, on the paving: a small solid mark, and a ring that fills while the rule is counting.
+  // state: "outside" (open ring), "inside" (ring filling, dwell 0..1), "case" (closed ring and a diamond). Shape carries it, not only colour.
+  function pointOf(ctx, view, X, Z, k, pal, state, dwell) {
+    const ringAt = (r, a0, a1) => {
+      const n = Math.max(2, Math.ceil(((a1 - a0) / (Math.PI * 2)) * 48)); ctx.beginPath();
+      for (let i = 0; i <= n; i += 1) { const a = a0 + ((a1 - a0) * i) / n; view.proj(X + r * Math.cos(a), 0, Z + r * Math.sin(a), Q); if (i) ctx.lineTo(Q[0], Q[1]); else ctx.moveTo(Q[0], Q[1]); }
+      ctx.stroke();
+    };
+    const solid = `rgba(${pal.accent},1)`, w = Math.max(1, 1 / k);
+    ctx.lineCap = "round";
+    ctx.strokeStyle = `rgba(${pal.accent},${state === "outside" ? 0.75 : 0.35})`; ctx.lineWidth = 1.4 * w; ringAt(0.34, 0, Math.PI * 2);
+    if (state === "inside" && dwell > 0.01) { ctx.strokeStyle = solid; ctx.lineWidth = 4 * w; ringAt(0.34, -Math.PI / 2, -Math.PI / 2 + Math.min(1, dwell) * Math.PI * 2); }
+    if (state === "case") { ctx.strokeStyle = solid; ctx.lineWidth = 3 * w; ringAt(0.34, 0, Math.PI * 2); }
+    ctx.lineCap = "butt";
+    view.proj(X, 0, Z, Q);
+    const x = Q[0], y = Q[1], r = state === "case" ? 5.4 : 4;
+    ctx.beginPath();
+    if (state === "case") { ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath(); } else ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = state === "outside" ? `rgba(${pal.halo},1)` : solid; ctx.fill();
+    ctx.strokeStyle = state === "outside" ? solid : `rgba(${pal.halo},.95)`; ctx.lineWidth = 1.6 * w; ctx.stroke();
+    return [x, y];
+  }
+
+  function personOf(ctx, view, actor, buf, k, o, pal) {
     const { points, count } = bodyPoints(actor, buf);
     view.proj(actor.world.X, 0, actor.world.Z, P);
     const fx = P[0], fy = P[1], ppm = P[3];
     if (o.glow !== false) {  // a soft light around the person
       const g = ctx.createRadialGradient(fx, fy - 0.5 * ppm, 4, fx, fy - 0.5 * ppm, 1.5 * ppm);
-      g.addColorStop(0, `rgba(180,238,208,${(0.12 * actor.appear).toFixed(3)})`); g.addColorStop(1, "rgba(180,238,208,0)");
+      g.addColorStop(0, `rgba(${pal.accent},${(pal.glow * actor.appear).toFixed(3)})`); g.addColorStop(1, `rgba(${pal.accent},0)`);
       ctx.fillStyle = g; ctx.fillRect(fx - 1.6 * ppm, fy - 2.2 * ppm, 3.2 * ppm, 3.2 * ppm);
     }
     if (o.trail !== false) {  // where they came from
@@ -429,19 +474,19 @@
       if (tr.length > 1) {
         ctx.beginPath(); ctx.moveTo(fx, fy);
         for (const [x, z] of tr) { view.proj(x, 0, z, Q); ctx.lineTo(Q[0], Q[1]); }
-        ctx.setLineDash([3, 5]); ctx.strokeStyle = `rgba(180,238,208,${(0.32 * actor.appear).toFixed(3)})`; ctx.lineWidth = Math.max(0.8, 1 / k); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle = `rgba(217,246,231,${(0.7 * actor.appear).toFixed(3)})`;
+        ctx.setLineDash([3, 5]); ctx.strokeStyle = `rgba(${pal.accent},${(0.32 * pal.edge * actor.appear).toFixed(3)})`; ctx.lineWidth = Math.max(0.8, 1 / k); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = `rgba(${pal.step},${(0.7 * actor.appear).toFixed(3)})`;
         for (const [x, z, age] of tr) if (Math.abs(age % 1) < 0.01) { view.proj(x, 0, z, Q); ctx.fillRect(Q[0] - 1.5, Q[1] - 1.5, 3, 3); }
       }
     }
     // the ring it stands in
     ctx.beginPath();
     for (let i = 0; i <= 36; i += 1) { const a = (i / 36) * Math.PI * 2; view.proj(actor.world.X + 0.34 * Math.cos(a), 0, actor.world.Z + 0.34 * Math.sin(a), Q); if (i) ctx.lineTo(Q[0], Q[1]); else ctx.moveTo(Q[0], Q[1]); }
-    ctx.strokeStyle = `rgba(190,233,211,${(0.55 * actor.appear).toFixed(3)})`; ctx.lineWidth = Math.max(0.9, 1.2 / k); ctx.stroke();
+    ctx.strokeStyle = `rgba(${pal.ring},${(0.55 * actor.appear).toFixed(3)})`; ctx.lineWidth = Math.max(0.9, 1.2 / k); if (o.ring !== false) ctx.stroke();
     // the body
     const size = Math.max(1.1, 1.4 / k) * Math.min(1.6, Math.max(1, Math.sqrt(ppm / 90))), r = size / 2;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, hx0 = Infinity, hx1 = -Infinity, hy0 = Infinity, hy1 = -Infinity;
-    ctx.fillStyle = INK.person; ctx.globalAlpha = 0.88 * actor.appear * (actor.confirmed ? 1 : 0.7);
+    ctx.fillStyle = pal.person; ctx.globalAlpha = 0.88 * actor.appear * (actor.confirmed ? 1 : 0.7);
     for (let i = 0; i < count * 3; i += 3) {
       if (!view.proj(points[i], points[i + 1], points[i + 2], Q)) continue;
       ctx.fillRect(Q[0] - r, Q[1] - r, size, size);
@@ -459,17 +504,17 @@
   }
   const trackId = (n) => String(n).padStart(4, "0");
 
-  function marksOf(ctx, actor, b, k) {  // the track's brackets and its number; a thin box on the face when it is seen
+  function marksOf(ctx, actor, b, k, pal) {  // the track's brackets and its number; a thin box on the face when it is seen
     const pad = 7, x0 = b.box[0] - pad, y0 = b.box[1] - pad, x1 = b.box[2] + pad, y1 = b.box[3] + pad * 0.6;
     const a = actor.appear;
-    bracket(ctx, x0, y0, x1, y1, Math.max(7, Math.min(14, (x1 - x0) * 0.32)), Math.max(1.2, 1.6 / k), `rgba(217,239,227,${(0.95 * a).toFixed(3)})`);
+    bracket(ctx, x0, y0, x1, y1, Math.max(7, Math.min(14, (x1 - x0) * 0.32)), Math.max(1.2, 1.6 / k), `rgba(${pal.bracket},${(0.95 * a).toFixed(3)})`);
     ctx.font = `500 ${Math.round(12 + Math.min(4, (y1 - y0) / 60))}px ${MONO}`;
-    ctx.fillStyle = `rgba(238,242,236,${a.toFixed(3)})`;
+    ctx.fillStyle = `rgba(${pal.label},${a.toFixed(3)})`;
     ctx.beginPath(); ctx.arc(x1 + 7, y0 + 1, 2.4, 0, Math.PI * 2); ctx.fill();
     ctx.fillText(trackId(actor.track), x1 + 13, y0 + 5.5);
     if (actor.faceVisible && isFinite(b.head[0])) {
       const p = 3;
-      ctx.setLineDash([2, 3]); ctx.strokeStyle = `rgba(180,238,208,${(0.75 * a).toFixed(3)})`; ctx.lineWidth = Math.max(0.8, 1 / k);
+      ctx.setLineDash([2, 3]); ctx.strokeStyle = `rgba(${pal.accent},${(0.75 * a).toFixed(3)})`; ctx.lineWidth = Math.max(0.8, 1 / k);
       ctx.strokeRect(b.head[0] - p, b.head[1] - p, b.head[2] - b.head[0] + 2 * p, b.head[3] - b.head[1] + 2 * p); ctx.setLineDash([]);
     }
   }
@@ -485,23 +530,29 @@
   const crownBuf = new Float32Array(MODEL.crown.length), leafBuf = new Float32Array(LEAVES.length * (LEAF_N * 2 + 6) * 3);
 
   // render(ctx, state, opts): the whole picture into the logical 960 by 540 frame of ctx (scale ctx to your canvas).
-  // opts: view (CAMERA, or one from fieldView()), zoneStrength 0..1, annotations (true: the tracks' marks), banner, glow, trail.
+  // opts: view (CAMERA, or one from fieldView()), zoneStrength 0..1, annotations (true: the tracks' marks), banner, glow, trail,
+  // palette ("dark" | "light"), zoneFill (a floor tint that is always there), zoneLabel, point ({track, state, dwell}: the checked point).
   function render(ctx, state, opts) {
-    const o = opts || {}, view = o.view || CAMERA;
+    const o = opts || {}, view = o.view || CAMERA, pal = paletteFor(ctx, o.palette);
     const m = ctx.getTransform(), k = Math.max(0.25, Math.hypot(m.a, m.b));
     ctx.save();
     ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
-    still(ctx, view);
-    zoneOf(ctx, view, o.zoneStrength, k);
+    still(ctx, view, pal);
+    if (o.zone !== false) zoneOf(ctx, view, o.zoneStrength, k, pal, o);
     const size = Math.max(1.05, 1.3 / k);
     const crown = crownPoints(state.t, crownBuf), leaves = leafPoints(state.t, leafBuf);
-    const drawCrown = () => { ctx.fillStyle = INK.dot; dotsOf(ctx, crown, view, size, 0.5, 0); };
+    const drawCrown = () => { ctx.fillStyle = pal.dot; dotsOf(ctx, crown, view, size, 0.5 * pal.gain, 0); };
     const behind = state.actors.filter((a) => a.world.Z > TREE.z), front = state.actors.filter((a) => a.world.Z <= TREE.z);
     const boxes = [];
-    const one = (a) => { const t = Object.assign({}, a, { t: state.t }); boxes.push([t, personOf(ctx, view, t, bodyBufs[boxes.length % 2], k, o)]); };
+    const one = (a) => {
+      const t = Object.assign({}, a, { t: state.t }), at = o.point && o.point.track === a.track ? o.point : null;
+      if (at) pointOf(ctx, view, a.world.X, a.world.Z, k, pal, at.state, at.dwell);
+      boxes.push([t, personOf(ctx, view, t, bodyBufs[boxes.length % 2], k, at ? Object.assign({}, o, { ring: false }) : o, pal)]);
+      if (at) pointOf(ctx, view, a.world.X, a.world.Z, k, pal, at.state, at.dwell);   // once under the person, once over: the mark is never hidden by the feet
+    };
     behind.forEach(one); drawCrown(); front.forEach(one);
-    ctx.fillStyle = "#a9c6b7"; dotsOf(ctx, leaves, view, size, 0.62, 0);
-    if (o.annotations) for (const [a, b] of boxes) if (a.confirmed && isFinite(b.box[0])) marksOf(ctx, a, b, k);
+    ctx.fillStyle = pal.leaf; dotsOf(ctx, leaves, view, size, 0.62, 0);
+    if (o.annotations) for (const [a, b] of boxes) if (a.confirmed && isFinite(b.box[0])) marksOf(ctx, a, b, k, pal);
     if (o.banner) bannerOf(ctx);
     ctx.restore();
     return boxes.map(([a, b]) => ({ id: a.id, track: a.track, box: b.box }));
@@ -517,5 +568,8 @@
     GEOM: { F, CAM_H, Y0, YARD, GATE, DOOR, TREE, BENCH, PLANT, NEAR, ZONE_RECT }, project,
     MODEL, crownPoints, leafPoints, bodyPoints, trailPoints, BODY_N, LEAF_COUNT: LEAVES.length * (LEAF_N * 2 + 6),
     CAMERA, fieldView, makeView, lookBasis, trackId, INK,
+    // the pens, for the page's other drawings (the doorway walkthrough) so that they are made of the same dots and lines
+    PALETTES, setPalette, paletteFor, setFont, inPolygon,
+    pens: { ground: ground2D, still, dots: dotsOf, lines: linesOf, floor: floorPath, person: personOf, point: pointOf, bracket, font: () => MONO },
   };
 });

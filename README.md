@@ -1,43 +1,112 @@
-# Sentinel v2 site: redesign candidate
+# Sentinel v2 website
 
-A candidate only. Nothing here has been published, and the public site is unchanged. It is kept apart from the
-Sentinel application code: the repository was read, never edited.
+The site for [Sentinel](https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance): one page and one dashboard demo.
+Plain HTML, CSS and JavaScript. No framework, no build server, no analytics, and no requests to other sites. GitHub
+Pages serves this folder as it is.
+
+## Preview it
+
+Run `python3 -m http.server` in this folder and open the address it prints. A server is better than opening
+`index.html` from disk, because some browsers won't embed the dashboard from a file.
+
+Add `?calm=1` to see the page as a visitor with reduced motion sees it.
+
+The page is dark on every device, whatever the device is set to. Light is a choice in the header, and the visitor's
+browser remembers it.
 
 ## What is in this folder
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The page. Plain HTML, no build step, no framework. |
-| `dashboard.html` | The live dashboard: the beta.1 dashboard's own stylesheet and `dashboard.js`, unmodified, answered by a recording of the real status server instead of a device. Self-contained; opens on its own too. |
-| `assets/courtyard.js` | The shared synthetic courtyard: one scripted 72 s loop and one model of the yard as dots and lines, drawn in the browser. The field study at the top, the dashboard's picture, the evidence plate and the hardware sequence all draw from it. |
-| `assets/hardware.js`, `assets/film.js` | The hardware sequence (three.js r128): two original, generic hardware studies, drawn as point clouds, and the scroll-driven timeline. |
-| `assets/site.css`, `assets/site.js` | Layout, type and the page's behaviour. |
-| `assets/three.min.js` | three.js r128 (MIT), loaded only when the hardware section is near. |
-| `assets/fonts/` | Instrument Serif, IBM Plex Sans, IBM Plex Mono (SIL Open Font License; licences beside them). Self-hosted: the page asks no third party for anything. |
-| `posters/` | Stills of the seven beats and of the dashboard, used when motion is reduced, WebGL is missing, or the dashboard cannot be embedded. |
-| `qa/` | Recording, desktop and phone views, before/after, the two transition studies and the QA log. |
+| `index.html` | The page. Text between `<!--release:…-->` marks is written by `tools/release.py`. Everything else is edited by hand. |
+| `dashboard.html` | The dashboard demo. Generated, self-contained, and the **Beta 1 interface**. See below. |
+| `release/release.json` | The facts about the release: tag, links, approvals, checks. One place for all of them. |
+| `release/copy.txt` | Every text that depends on the release, with its preview and its launch version side by side. |
+| `tools/release.py` | Puts the right copy into `index.html`. It refuses to announce a release that isn't complete. |
+| `tools/test_release.py` | Tests for that, on throwaway copies. |
+| `tools/sync-dashboard-replay.py` | Embeds the Track 73 replay in `dashboard.html` after it is regenerated. |
+| `assets/courtyard.js` | The synthetic courtyard: one scripted 72 second loop, and one model of the yard as dots and lines, in a dark and a light palette. The opening picture, the evidence plate, the chat example, the replay and the hardware sequence all draw from it. |
+| `assets/doorway.js` | The doorway walkthrough: a zone rule as a pure function, the drawing, and the zone editor. |
+| `assets/ask.js` | The scripted chat example. |
+| `assets/positioning.js` | The simulation of manual camera positioning. |
+| `assets/track-replay.js`, `.css` | The Track 73 replay, shared with the dashboard demo. |
+| `assets/hardware.js`, `assets/film.js` | The hardware sequence, drawn as point clouds with three.js. |
+| `assets/page.js`, `assets/site.js` | Appearance, the one animation loop, and the wiring of each section. |
+| `assets/site.css`, `assets/beta2.css`, `assets/fonts.css` | Layout, type, both color themes, and the newer sections. |
+| `assets/three.min.js` | three.js r128. It loads only when the hardware section is near. |
+| `assets/fonts/` | Instrument Serif, IBM Plex Sans and IBM Plex Mono, with their licenses. |
+| `posters/` | Stills for reduced motion, missing WebGL, no JavaScript, a dashboard that can't be embedded, and link previews. The dashboard and hardware stills also have a light version. |
 
-## Preview it
+`index.html` needs `dashboard.html`, `assets/` and `posters/` beside it. `release/` and `tools/` are for the maintainer
+and aren't used by the page.
 
-Any static file server works, for example `python3 -m http.server` in this folder, then open the address it prints.
-Opening `index.html` straight from disk also works in most browsers; if the dashboard stays on "Starting", use a server.
+## What is real and what isn't
 
-## What is real and what is not
+- The doorway walkthrough, the chat example and the positioning example are simulations in the browser. Nothing on the
+  site connects to a camera or a device, and a visitor's edits stay in the page's memory.
+- The dashboard demo is the Beta 1 interface code, answered by a recording of a scripted scene.
+- The people, the courtyard, every event and every answer are scripted.
+- The hardware drawings are original, generic studies. They aren't renders of the products they stand for.
+- The page shows no performance or accuracy figure.
 
-- The dashboard is the real interface code. Its data is a recording made by running the scripted scene through the
-  real runtime with a stand-in camera and stand-in models. No camera, model or device is involved in the page.
-- The people, the courtyard and every event are scripted. Answers in the Ask panel come from the script.
-- The hardware models are original studies of a pan-tilt camera and a compute board, drawn as dots. They are not
-  renders of the Imou Ranger S2 or the Jetson Orin Nano developer kit, and carry no maker's marks. Their proportions
-  follow your reference photos; the photos themselves are not part of the site.
-- The dotted look is a drawing style, not a scan: no depth is measured anywhere, and Sentinel works on the flat
-  camera frame. The opened 3D view of the yard is labelled as an illustration.
-- No performance, accuracy or readiness figure appears anywhere on the page.
+## Preview and launch
 
-## Rebuilding the dashboard page
+`index.html` shows either the preview copy or the launch copy. Nothing a visitor does can switch it.
 
-`dashboard.html` is generated. The generator lives outside this folder (`dashboard/build.py` in the working tree
-this candidate was made in); it needs a clone of the repository at beta.1 and Python 3.10 or newer, and runs in
-about 15 seconds. If the dashboard's code changes, regenerate rather than editing `dashboard.html` by hand.
+```
+python3 tools/release.py                 a private checklist of what is missing
+python3 tools/release.py --write         write index.html from release/release.json and release/copy.txt
+python3 tools/release.py --check         exit 1 if index.html doesn't match them
+python3 tools/release.py --proof FOLDER  a separate copy with the launch texts and sample data, marked as a proof
+```
 
-After regeneration, run `python3 tools/sync-dashboard-replay.py` to embed the site's Track 73 replay in the standalone demo. Both the embedded and standalone dashboard can then play the recording offline under the original content security policy. Use `--check` to verify the embedded copy matches the site assets.
+**To launch,** fill in `release/release.json`, set `"state": "launch"`, and run `--write`. The launch copy appears only when
+all of this is recorded: the released runtime, the exact release and guide addresses, the package name and checksum, the
+day the tag was published, the hosted checks, and the maintainer's approval. The tool compares these values. It can't open
+the links or check the package, so do that first. If anything is missing or doesn't match, it lists what is wrong and
+keeps the preview.
+
+**Each chat setup says only what its own approval says.** `setupA` and `setupB` are never answered from each other:
+
+| In `release.json` | On the page |
+| --- | --- |
+| `"approved": false` | Chat approval pending |
+| `"approved": true, "basis": "extension"` | Supported by extension · Not retested live on this build |
+| `"approved": true, "basis": "record"` | Supported on the verified reference setup |
+
+An approval needs the identity of the released runtime and a public evidence link. An approval for another runtime holds
+the launch back.
+
+Three links are optional and appear only when they are set: `packageUrl`, `releaseNotesUrl` and `noticesUrl`.
+
+**To go back,** set `"state": "preview"` and run `--write`. The page returns to the preview, with no link to the withdrawn
+release left in it.
+
+Face recognition and track retention stay experimental in both states.
+
+## The dashboard demo
+
+`dashboard.html` is generated. Its generator isn't in this repository, so don't edit the file by hand. The site labels it
+“Dashboard demo · Beta 1 interface · Synthetic data”, and `tools/release.py` refuses to run if that label doesn't match
+the version the file reports.
+
+After regenerating it from another version:
+
+1. Run `python3 tools/sync-dashboard-replay.py`, then the same command with `--check`.
+2. Set `demoInterface` in `release/release.json` and run `python3 tools/release.py --write`.
+3. Update `posters/dashboard.jpg` and `posters/dashboard-light.jpg`.
+
+## Checks
+
+```
+python3 tools/test_release.py
+python3 tools/release.py --check
+python3 tools/sync-dashboard-replay.py --check
+```
+
+All three need only Python 3.10 or newer.
+
+## Licenses
+
+three.js is MIT-licensed, and its notice is at the top of the file. Instrument Serif and IBM Plex are under the SIL Open
+Font License, with the texts in `assets/fonts/`.

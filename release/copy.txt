@@ -1,0 +1,209 @@
+# Release copy for the Sentinel website. Not a page: tools/release.py puts one of the two texts into index.html.
+#
+# Every region has a "preview" text and a "launch" text, side by side, so the change at launch can be read before it is
+# made. "both" means the text is the same in either state. {{name}} comes from release/release.json (or is worked out
+# from it by the tool). {{#name}}...{{/name}} is kept only when that optional value is present.
+# What a chat setup may say depends on its own approval: {{#aPending}}, {{#aRecord}} and {{#aExtension}} (and the same for
+# b) are kept only when that is the state of the setup.
+# Edit the words here, never inside a release region of index.html.
+
+=== head
+--- preview
+<title>Sentinel v2 · Beta 2 preview</title>
+<meta name="description" content="A preview of Sentinel v2 Beta 2: open-source, local-first monitoring for one camera and one NVIDIA Jetson. Try the scripted demos in your browser. Beta 2 is still in testing.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sentinel v2">
+<meta property="og:url" content="{{siteUrl}}">
+<meta property="og:title" content="Sentinel v2 · Beta 2 preview">
+<meta property="og:description" content="See why the doorway triggered an incident. One camera, one Jetson and a record you can inspect. Scripted browser demos. Beta 2 is still in testing.">
+<meta property="og:image" content="{{siteUrl}}posters/social-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A drawn courtyard. A person stands on a marked patch of floor by a door, and a mark shows the point the rule checks.">
+<meta name="twitter:card" content="summary_large_image">
+--- launch
+<title>Sentinel v2 · Beta 2 · Open-source prerelease</title>
+<meta name="description" content="Sentinel v2 Beta 2: open-source, local-first monitoring for one camera and one NVIDIA Jetson. Try the scripted demos in your browser, or get the tester prerelease.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sentinel v2">
+<meta property="og:url" content="{{siteUrl}}">
+<meta property="og:title" content="Sentinel v2 · Beta 2 · Open-source prerelease">
+<meta property="og:description" content="See why the doorway triggered an incident. One camera, one Jetson and a record you can inspect. Beta 2 is out as a tester prerelease.">
+<meta property="og:image" content="{{siteUrl}}posters/social-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A drawn courtyard. A person stands on a marked patch of floor by a door, and a mark shows the point the rule checks.">
+<meta name="twitter:card" content="summary_large_image">
+
+=== hero-eyebrow
+--- preview
+Sentinel v2 · Beta 2 preview
+--- launch
+<span><span class="eb-name">Sentinel v2 · </span>Beta 2 · <span style="white-space:nowrap">Open-source</span> prerelease</span>
+
+=== hero-secondary
+--- preview
+<a class="btn" href="#whats-new">See what’s changing</a>
+--- launch
+<a class="btn" href="{{releaseUrl}}" target="_blank" rel="noopener">Get Beta 2 <span aria-hidden="true">↗</span></a>
+
+=== news-head
+--- preview
+<div class="sec-head">
+  <p class="kicker mono">Beta 2 preview</p>
+  <h2>What’s changing in Beta 2.</h2>
+  <p class="sub">Beta 1 already had a dashboard and an experimental chat. Beta 2 adds better ways to set them up, review what happened and check what’s supported.</p>
+</div>
+--- launch
+<div class="sec-head">
+  <p class="kicker mono">Beta 2 · {{targetTag}}</p>
+  <h2>What’s new in Beta 2.</h2>
+  <p class="sub">Beta 1 already had a dashboard and an experimental chat. Beta 2 adds better ways to set them up, review what happened and check what’s supported.</p>
+</div>
+
+=== upgrade-note
+--- preview
+<p class="upgrade">Beta 1 is tester package revision {{previousRevision}}. Beta 2 will be revision {{testerRevision}}. When it’s released, use a separate test folder, keep your existing configuration and records, and follow the guide that comes with that release.</p>
+--- launch
+<p class="upgrade">Beta 1 was tester package revision {{previousRevision}}. Beta 2 is revision {{testerRevision}}. Use a separate test folder, keep your existing configuration and records, and follow the <a href="{{taggedGuideUrl}}" target="_blank" rel="noopener">Beta 2 guide</a>.</p>
+
+=== demo-label
+--- both
+Dashboard demo · {{demoName}} interface · Synthetic data
+
+=== demo-sub
+--- both
+<p class="sub">This is the {{demoName}} dashboard’s own interface, driven by the scripted courtyard instead of a device. Open the first case, ask it something, or steer the scene.</p>
+
+=== demo-frame
+--- both
+<iframe id="deck-frame" title="Sentinel dashboard demo, {{demoName}} interface, synthetic data" loading="lazy" allow="fullscreen"></iframe>
+
+=== chat-status
+--- preview
+<p class="support">Visual chat isn’t approved for ordinary use yet. Beta 2’s two chat setups are still being checked, each on its own.</p>
+--- launch
+<p class="support">Visual chat is optional, and approved one exact setup at a time. {{#bRecord}}Setup B, with face recognition on, is supported on the verified reference setup. {{/bRecord}}{{#bExtension}}Setup B, with face recognition on, is supported by extension: the approval was measured on an earlier build, and this one wasn’t retested live. {{/bExtension}}{{#aRecord}}Setup A, without faces, is supported on the verified reference setup. {{/aRecord}}{{#aExtension}}Setup A, without faces, is supported by extension: the approval was measured on an earlier build, and this one wasn’t retested live. {{/aExtension}}{{#aPending}}Setup A, without faces, is still pending. {{/aPending}}{{#bPending}}Setup B, with face recognition on, is still pending. {{/bPending}}<a href="#install">Compare the setups.</a> Chat’s answers are advice, and they can be wrong.</p>
+
+=== setups-copy
+--- preview
+<p class="sub">Beta 2 is in testing. We’re checking visual chat on a substream with faces off and on a main stream with experimental recognition. The two checks are independent. The browser examples are scripted.</p>
+--- launch
+<p class="sub">Core monitoring is the default. It needs no enrollment and no chat model. Visual chat is optional, runs on the Jetson, and is approved for one exact setup at a time. Face matching and track retention remain experimental.</p>
+
+=== setup-core
+--- both
+<div class="setup-state"><p data-state="on">Default beta workflow</p></div>
+
+=== setup-a
+--- preview
+<div class="setup-state"><p data-state="wait">Chat approval pending</p></div>
+--- launch
+<div class="setup-state">{{#aPending}}<p data-state="wait">Chat approval pending</p><p data-state="exp">Until then, chat starts as an experimental validation run</p>{{/aPending}}{{#aRecord}}<p data-state="on">Visual chat · Supported on the verified reference setup</p><a href="{{evidenceA}}" target="_blank" rel="noopener">Test record for setup A <span aria-hidden="true">↗</span></a>{{/aRecord}}{{#aExtension}}<p data-state="on">Visual chat · Supported by extension</p><p data-state="wait">Not retested live on this build</p><a href="{{evidenceA}}" target="_blank" rel="noopener">What the extension covers <span aria-hidden="true">↗</span></a>{{/aExtension}}</div>
+
+=== setup-b
+--- preview
+<div class="setup-state"><p data-state="wait">Chat approval pending</p><p data-state="exp">Face recognition · Experimental</p></div>
+--- launch
+<div class="setup-state">{{#bPending}}<p data-state="wait">Chat approval pending</p>{{/bPending}}{{#bRecord}}<p data-state="on">Visual chat · Supported on the verified reference setup</p>{{/bRecord}}{{#bExtension}}<p data-state="on">Visual chat · Supported by extension</p><p data-state="wait">Not retested live on this build</p>{{/bExtension}}<p data-state="exp">Face recognition and retention · Experimental</p>{{#bRecord}}<a href="{{evidenceB}}" target="_blank" rel="noopener">Test record for setup B <span aria-hidden="true">↗</span></a>{{/bRecord}}{{#bExtension}}<a href="{{evidenceB}}" target="_blank" rel="noopener">What the extension covers <span aria-hidden="true">↗</span></a>{{/bExtension}}</div>
+
+=== approval-scope
+--- preview
+<p>An approval belongs to what was tested: the build, the device and its software, the reference files, the models, the stream settings and the features that were on. A different build or device, an optional setting, or files you built yourself can fall outside it. A record of your own device’s files shows which files are in use. It can’t grant supported chat.</p>
+--- launch
+<p>An approval names one exact setup: the build, the device and its software, the reference files, the models, the stream settings and the features that were on. {{#aExtension}}Setup A was measured on an earlier build, and the maintainer extended that approval to this build alone. Nothing was measured on it again. {{/aExtension}}{{#bExtension}}Setup B was measured on an earlier build, and the maintainer extended that approval to this build alone. Nothing was measured on it again. {{/bExtension}}A different build or device, an optional setting, or files you built yourself can fall outside an approval. A record of your own device’s files shows which files are in use. It can’t grant supported chat.</p>
+
+=== develop
+--- preview
+<div class="code"><pre tabindex="0" role="region" aria-label="Commands"><code id="dev-code">git clone --branch {{lastPublishedTag}} {{repoUrl}}.git
+cd Sentinel_Surveillance
+python -m venv .venv &amp;&amp; . .venv/bin/activate
+python -m pip install -e '.[dev]'
+python -m pytest</code></pre><button type="button" class="btn needs-js" data-copy="dev-code">Copy commands</button></div>
+<p class="honest">These commands get the published {{lastName}} source.</p>
+--- launch
+<div class="code"><pre tabindex="0" role="region" aria-label="Commands"><code id="dev-code">git clone --branch {{targetTag}} {{repoUrl}}.git
+cd Sentinel_Surveillance
+python -m venv .venv &amp;&amp; . .venv/bin/activate
+python -m pip install -e '.[dev]'
+python -m pytest</code></pre><button type="button" class="btn needs-js" data-copy="dev-code">Copy commands</button></div>
+<p class="honest">These commands get the Beta 2 source.</p>
+
+=== install-jetson
+--- preview
+<p>You can’t download Beta 2 yet. The latest published release is {{lastPublishedTag}}, and its guide covers {{lastName}} only.</p>
+<p>Installing is technical and supervised. Parts of it are built on the device.</p>
+<p class="path-do"><a class="btn" href="{{releasesUrl}}" target="_blank" rel="noopener">View published releases <span aria-hidden="true">↗</span></a> <a class="btn" href="{{lastGuideUrl}}" target="_blank" rel="noopener">Read the {{lastName}} guide <span aria-hidden="true">↗</span></a></p>
+--- launch
+<p>Installing is technical and supervised. You bring your own camera and configuration, and parts of it are built on the device. The guide below matches this release.</p>
+<p class="path-do"><a class="btn btn-solid" href="{{releaseUrl}}" target="_blank" rel="noopener">Get Beta 2 <span aria-hidden="true">↗</span></a> <a class="btn" href="{{taggedGuideUrl}}" target="_blank" rel="noopener">Read the Beta 2 guide <span aria-hidden="true">↗</span></a></p>
+{{#packageUrl}}<p class="path-do"><a class="btn" href="{{packageUrl}}">Download tester package</a> <a class="btn" href="{{packageUrl}}.sha256">Its checksum</a></p>{{/packageUrl}}
+
+=== install-flow
+--- preview
+--- launch
+<div class="flow">
+  <h3>From the release page to a first case</h3>
+  <ol>
+    <li><b>Get the right two files.</b> Open the {{targetTag}} prerelease. Take the revision {{testerRevision}} tester archive and the <code>.sha256</code> file beside it. The “Source code” archives that GitHub adds are not the installation package.</li>
+    <li><b>Check them.</b> Put only that pair in a new folder and run <code class="long">sha256sum -c sentinel-personal-beta-*-r{{testerRevision}}.tar.gz.sha256</code>. If it fails, stop and download the correct pair again.</li>
+    <li><b>Follow the guide for this release.</b> Check the prerequisites before you build anything. You supply the camera and the configuration, get the model files under their own terms, and build the detector engine on your device. The archive holds no model weights, engine, camera credential, gallery or recording. On any Jetson but the reference device, the plain start is refused. Use the guide’s <code>--device-artifacts</code> route.</li>
+    <li><b>Start with core monitoring.</b> Run the offline checks before the camera step. The guide explains how to prepare memory and why a start can be refused.</li>
+    <li><b>Open the dashboard and look.</b> Use an SSH tunnel, and confirm <code>START</code> in the launcher. Check the live picture and the tracked point, save a zone for the next launch, relaunch, then open a case and its source. If the stream is stale or the zone never triggers, go back to the guide.</li>
+    <li><b>Know how it stops.</b> A session stops 60 minutes after it’s ready. For one open-ended monitoring session, use <code>bash start.sh --until-stopped</code>. The start-up and memory checks stay on. Closing the browser doesn’t stop monitoring. Press Ctrl-C once in the launcher, or run <code>bash stop.sh</code>. Nothing restarts by itself after a failure or a reboot.</li>
+  </ol>
+</div>
+
+=== project-kicker
+--- preview
+Built in the open · Beta 2 preview
+--- launch
+Built in the open · {{targetTag}}
+
+=== project-state
+--- preview
+<div class="status-row">
+  <p class="mono status-k"><i class="dot dot-mid" aria-hidden="true"></i>Release</p>
+  <p>Beta 2 is in testing. The latest published release is {{lastPublishedTag}}, a prerelease for supervised testing.</p>
+</div>
+--- launch
+<div class="status-row">
+  <p class="mono status-k"><i class="dot dot-on" aria-hidden="true"></i>Release</p>
+  <p>Beta 2 is published as {{targetTag}}, an open-source prerelease for supervised testing.</p>
+</div>
+
+=== project-optional
+--- preview
+<div class="status-row">
+  <p class="mono status-k"><i class="dot dot-mid" aria-hidden="true"></i>Optional features</p>
+  <p>Visual chat is waiting for approval on two setups, and each one is checked on its own. Face recognition and track retention are experimental.</p>
+</div>
+--- launch
+<div class="status-row">
+  <p class="mono status-k"><i class="dot dot-mid" aria-hidden="true"></i>Optional features</p>
+  <p>{{#aRecord}}Setup A’s visual chat is supported on the verified reference setup. {{/aRecord}}{{#aExtension}}Setup A’s visual chat is supported by extension, without a live retest of this build. {{/aExtension}}{{#bRecord}}Setup B’s visual chat is supported on the verified reference setup. {{/bRecord}}{{#bExtension}}Setup B’s visual chat is supported by extension, without a live retest of this build. {{/bExtension}}{{#aPending}}Setup A is pending. {{/aPending}}{{#bPending}}Setup B is pending. {{/bPending}}Face recognition and track retention remain experimental.</p>
+</div>
+
+=== project-links
+--- preview
+<li><a href="{{releasesUrl}}" target="_blank" rel="noopener"><b>View published releases</b><small>The latest is {{lastPublishedTag}}.</small><i aria-hidden="true">↗</i></a></li>
+<li><a href="{{lastGuideUrl}}" target="_blank" rel="noopener"><b>Read the {{lastName}} guide</b><small>For {{lastPublishedTag}} only.</small><i aria-hidden="true">↗</i></a></li>
+<li><a href="{{repoUrl}}/wiki/Status-and-limitations" target="_blank" rel="noopener"><b>Status and limitations</b><small>The known limits of {{lastName}}, in the wiki.</small><i aria-hidden="true">↗</i></a></li>
+--- launch
+<li><a href="{{releaseUrl}}" target="_blank" rel="noopener"><b>Get Beta 2</b><small>The {{targetTag}} prerelease and its tester package.</small><i aria-hidden="true">↗</i></a></li>
+<li><a href="{{taggedGuideUrl}}" target="_blank" rel="noopener"><b>Read the Beta 2 guide</b><small>Prerequisites, setup and checks for this release.</small><i aria-hidden="true">↗</i></a></li>
+{{#releaseNotesUrl}}<li><a href="{{releaseNotesUrl}}" target="_blank" rel="noopener"><b>Read the release notes</b><small>What changed, what ran and what didn’t.</small><i aria-hidden="true">↗</i></a></li>
+<li><a href="{{releaseNotesUrl}}#still-missing-nothing-here-is-claimed" target="_blank" rel="noopener"><b>Known limits</b><small>What is still missing or untested in Beta 2.</small><i aria-hidden="true">↗</i></a></li>{{/releaseNotesUrl}}
+{{#noticesUrl}}<li><a href="{{noticesUrl}}" target="_blank" rel="noopener"><b>Third-party notices</b><small>The licenses of what the package downloads and builds.</small><i aria-hidden="true">↗</i></a></li>{{/noticesUrl}}
+
+=== faq-chat
+--- preview
+<p>Approval belongs to one exact setup: the build, the device, the model files, the stream and the features that are on. Beta 2’s two chat setups are still being checked. After that, any other combination can still run as experimental.</p>
+--- launch
+<p>Approval belongs to one exact setup: the build, the device, the model files, the stream and the features that are on. {{#approvedSetups}}In Beta 2 that means {{approvedSetups}} on the reference device. {{/approvedSetups}}Any other launch with chat is an experimental validation run, and the dashboard labels it that way.</p>
+
+=== footer-line
+--- preview
+Beta 2 preview. Local-first and open source.
+--- launch
+Beta 2, an open-source prerelease. Local-first.
