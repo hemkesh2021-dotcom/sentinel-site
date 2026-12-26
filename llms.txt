@@ -7,7 +7,7 @@ Sentinel v2 uses YOLOv8n with TensorRT to detect people, ByteTrack to follow tra
 ## Source and architecture
 
 - [Application repository](https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance): Python source, tests, installer and releases.
-- [Code map for coding agents](https://raw.githubusercontent.com/hemkesh2021-dotcom/Sentinel_Surveillance/60545c72df2cdcf7d1f9b6cc56272f0b4d5aea32/AGENTS.md): Start here to locate the v2 implementation, matching tests and device-specific checks.
+- [Code map for coding agents](https://raw.githubusercontent.com/hemkesh2021-dotcom/Sentinel_Surveillance/master/AGENTS.md): Start here to locate the v2 implementation, matching tests and device-specific checks.
 - [Project overview](https://raw.githubusercontent.com/hemkesh2021-dotcom/Sentinel_Surveillance/master/README.md): Architecture, feature status and setup options.
 - [Architecture](https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/wiki/Architecture): Follow a camera frame through the local processing pipeline.
 - [Contributing](https://raw.githubusercontent.com/hemkesh2021-dotcom/Sentinel_Surveillance/master/CONTRIBUTING.md): Portable development and test commands. Start in src/sentinel/ for v2. The root Python scripts are the legacy prototype.
