@@ -3,19 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="canonical" href="https://hemkesh2021-dotcom.github.io/sentinel-site/">
+<link rel="describedby" type="text/plain" href="llms.txt">
+<link rel="sitemap" type="application/xml" href="sitemap.xml">
 <!--release:head-->
-<title>Sentinel v2 · Beta 2 · Open-source prerelease</title>
-<meta name="description" content="Sentinel v2 Beta 2: open-source, local-first monitoring for one camera and one NVIDIA Jetson. Try the scripted demos in your browser, or get the tester prerelease.">
+<title>Sentinel v2 Beta 2 · Local RTSP camera monitoring on NVIDIA Jetson</title>
+<meta name="description" content="Sentinel tracks people and logs doorway incidents locally on a Jetson Orin Nano Super. Try the demo or get the open-source Python code and Beta 2 installer.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sentinel v2">
 <meta property="og:url" content="https://hemkesh2021-dotcom.github.io/sentinel-site/">
-<meta property="og:title" content="Sentinel v2 · Beta 2 · Open-source prerelease">
+<meta property="og:title" content="Sentinel v2 Beta 2 · Local RTSP camera monitoring on NVIDIA Jetson">
 <meta property="og:description" content="See why the doorway triggered an incident. One camera, one Jetson and a record you can inspect. Beta 2 is out as a tester prerelease.">
 <meta property="og:image" content="https://hemkesh2021-dotcom.github.io/sentinel-site/posters/social-preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A drawn courtyard. A person stands on a marked patch of floor by a door, and a mark shows the point the rule checks.">
 <meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "Sentinel Surveillance",
+  "alternateName": "Sentinel v2",
+  "url": "https://hemkesh2021-dotcom.github.io/sentinel-site/",
+  "codeRepository": "https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance",
+  "version": "v2.0.0-beta.2",
+  "description": "Open-source Python software for local person tracking, doorway rules and incident review on one NVIDIA Jetson Orin Nano Super with one RTSP camera.",
+  "programmingLanguage": "Python",
+  "runtimePlatform": "NVIDIA Jetson Orin Nano Super",
+  "license": "https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/blob/master/LICENSE",
+  "image": "https://hemkesh2021-dotcom.github.io/sentinel-site/posters/social-preview.jpg",
+  "author": {
+    "@type": "Person",
+    "name": "Hemkesh",
+    "url": "https://github.com/hemkesh2021-dotcom"
+  }
+}
+</script>
 <!--/release:head-->
 <meta name="theme-color" content="#080d0d">
 <script>(function (r) { r.classList.add("js"); try { if (localStorage.getItem("sentinel-site-theme") === "light") r.dataset.look = "light"; } catch (e) { /* storage is off: the page is dark */ } })(document.documentElement);</script>
@@ -264,7 +289,7 @@
       </li>
       <li data-step="track">
         <h3>Track</h3>
-        <p>The Jetson detects people and gives each one a temporary track number. The number follows a person from frame to frame. It says nothing about who they are.</p>
+        <p>YOLOv8n detects people on the Jetson using TensorRT. ByteTrack assigns a temporary number to follow each person across frames. That number says nothing about who they are.</p>
         <span class="chain-tag mono">Detect and follow · on the Jetson</span>
       </li>
       <li data-step="rule">
@@ -736,7 +761,7 @@ python -m pytest</code></pre><button type="button" class="btn needs-js" data-cop
     <div class="sec-head">
       <p class="kicker mono"><!--release:project-kicker-->Built in the open · v2.0.0-beta.2<!--/release:project-kicker--></p>
       <h2>A beta, with clear boundaries.</h2>
-      <p class="sub">Sentinel is a project you can inspect, test and help improve. Start with the source and the limits.</p>
+      <p class="sub">Sentinel is open-source video monitoring software for one RTSP camera and an NVIDIA Jetson Orin Nano Super. Explore the source, test a doorway rule or review the hardware results.</p>
     </div>
 
     <div class="status">
@@ -767,7 +792,7 @@ python -m pytest</code></pre><button type="button" class="btn needs-js" data-cop
     </div>
 
     <ul class="links">
-      <li><a href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance" target="_blank" rel="noopener"><b>Explore the source</b><small>Architecture, implementation and tests.</small><i aria-hidden="true">↗</i></a></li>
+      <li><a href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance" target="_blank" rel="noopener"><b>Sentinel on GitHub</b><small>Python source, architecture and tests for the Jetson application.</small><i aria-hidden="true">↗</i></a></li>
       <!--release:project-links-->
 <li><a href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/releases/tag/v2.0.0-beta.2" target="_blank" rel="noopener"><b>Get Beta 2</b><small>The v2.0.0-beta.2 prerelease and its tester package.</small><i aria-hidden="true">↗</i></a></li>
 <li><a href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/blob/v2.0.0-beta.2/packaging/beta-install/QUICKSTART.md" target="_blank" rel="noopener"><b>Read the Beta 2 guide</b><small>Prerequisites, setup and checks for this release.</small><i aria-hidden="true">↗</i></a></li>
@@ -799,7 +824,7 @@ python -m pytest</code></pre><button type="button" class="btn needs-js" data-cop
   <div class="foot-row">
     <p><a class="mark" href="#top"><span class="mark-dot" aria-hidden="true"></span>SENTINEL<sup>v2</sup></a><br>A project by <a href="https://github.com/hemkesh2021-dotcom" target="_blank" rel="noopener">Hemkesh</a>.<br><!--release:footer-line-->Beta 2, an open-source prerelease. Local-first.<!--/release:footer-line--></p>
     <p><a href="https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/blob/master/LICENSE" target="_blank" rel="noopener">MIT project code ↗</a><br>The MIT license covers Sentinel’s own code. Models and other components have their own licenses.<br>This page uses three.js (MIT), Instrument Serif and IBM Plex (SIL Open Font License).</p>
-    <p><a href="#top">Back to top ↑</a></p>
+    <p><a href="llms.txt">Project index for AI tools</a><br><a href="#top">Back to top ↑</a></p>
   </div>
 </footer>
 

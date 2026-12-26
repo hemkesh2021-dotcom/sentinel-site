@@ -22,18 +22,40 @@
 <meta property="og:image:alt" content="A drawn courtyard. A person stands on a marked patch of floor by a door, and a mark shows the point the rule checks.">
 <meta name="twitter:card" content="summary_large_image">
 --- launch
-<title>Sentinel v2 · Beta 2 · Open-source prerelease</title>
-<meta name="description" content="Sentinel v2 Beta 2: open-source, local-first monitoring for one camera and one NVIDIA Jetson. Try the scripted demos in your browser, or get the tester prerelease.">
+<title>Sentinel v2 Beta 2 · Local RTSP camera monitoring on NVIDIA Jetson</title>
+<meta name="description" content="Sentinel tracks people and logs doorway incidents locally on a Jetson Orin Nano Super. Try the demo or get the open-source Python code and Beta 2 installer.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sentinel v2">
 <meta property="og:url" content="{{siteUrl}}">
-<meta property="og:title" content="Sentinel v2 · Beta 2 · Open-source prerelease">
+<meta property="og:title" content="Sentinel v2 Beta 2 · Local RTSP camera monitoring on NVIDIA Jetson">
 <meta property="og:description" content="See why the doorway triggered an incident. One camera, one Jetson and a record you can inspect. Beta 2 is out as a tester prerelease.">
 <meta property="og:image" content="{{siteUrl}}posters/social-preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A drawn courtyard. A person stands on a marked patch of floor by a door, and a mark shows the point the rule checks.">
 <meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "Sentinel Surveillance",
+  "alternateName": "Sentinel v2",
+  "url": "{{siteUrl}}",
+  "codeRepository": "{{repoUrl}}",
+  "version": "{{targetTag}}",
+  "description": "Open-source Python software for local person tracking, doorway rules and incident review on one NVIDIA Jetson Orin Nano Super with one RTSP camera.",
+  "programmingLanguage": "Python",
+  "runtimePlatform": "NVIDIA Jetson Orin Nano Super",
+  "license": "{{repoUrl}}/blob/master/LICENSE",
+  "image": "{{siteUrl}}posters/social-preview.jpg",
+  "author": {
+    "@type": "Person",
+    "name": "Hemkesh",
+    "url": "https://github.com/hemkesh2021-dotcom"
+  }
+}
+</script>
 
 === hero-eyebrow
 --- preview

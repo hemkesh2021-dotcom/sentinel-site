@@ -15,6 +15,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from xml.etree import ElementTree
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # no __pycache__ in a folder that gets published
@@ -45,7 +46,7 @@ class ReleaseStates(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.folder)
         self.root = self.folder / "site"
         (self.root / "release").mkdir(parents=True)
-        for name in ("index.html", "dashboard.html", "release/copy.txt", "release/release.json"):
+        for name in ("index.html", "dashboard.html", "llms.txt", "sitemap.xml", "release/copy.txt", "release/release.json"):
             shutil.copy2(release.ROOT / name, self.root / name)
         self.config = json.loads((self.root / "release" / "release.json").read_text(encoding="utf-8"))
         self.config["state"] = "preview"
@@ -83,6 +84,29 @@ class ReleaseStates(unittest.TestCase):
     def test_the_site_in_this_folder_is_up_to_date(self) -> None:
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertIn(release.main(["--check"]), (0,))
+
+    def test_discovery_points_to_the_application_and_published_pages(self) -> None:
+        pages = {"index.html": release.SITE, "dashboard.html": release.SITE + "dashboard.html"}
+        sitemap = ElementTree.parse(self.root / "sitemap.xml")
+        self.assertCountEqual([node.text for node in sitemap.findall(".//{*}loc")], pages.values())
+        for name, url in pages.items():
+            html = (self.root / name).read_text()
+            self.assertEqual(re.findall(r'<link rel="canonical" href="([^"]+)"', html), [url])
+            self.assertIn('rel="describedby" type="text/plain" href="llms.txt"', html)
+        self.assertIn(f"]({release.REPO})", (self.root / "llms.txt").read_text())
+
+    def test_source_metadata_follows_the_release_gate(self) -> None:
+        self.assertNotIn("application/ld+json", self.preview)
+        self.complete()
+        self.assertEqual(self.run_tool("--write")[0], 0)
+        scripts = re.findall(r'<script type="application/ld\+json">(.*?)</script>', self.page(), re.S)
+        self.assertEqual(len(scripts), 1)
+        data = json.loads(scripts[0])
+        self.assertEqual(data["codeRepository"], release.REPO)
+        self.assertEqual(data["url"], release.SITE)
+        self.assertEqual(data["version"], self.config["targetTag"])
+        self.config["maintainerApprovedLaunch"] = False
+        self.assert_stays_preview("maintainerApprovedLaunch")
 
     def test_preview_has_no_future_link_and_no_release_claim(self) -> None:
         self.assertNotIn(f"/{TAG}/", self.preview)
@@ -264,6 +288,8 @@ class ReleaseStates(unittest.TestCase):
         self.assertIn("noindex", page)
         self.assertIn("<title>PROOF · ", page)
         self.assertTrue((proof / "PROOF-ONLY.txt").exists())
+        for name in ("sitemap.xml", "llms.txt"):
+            self.assertEqual((proof / name).read_bytes(), (self.root / name).read_bytes())
         self.assertFalse((proof / "release").exists())
         self.assertEqual(self.page(), self.preview)
         self.assertEqual(self.run_tool("--proof", str(self.root / "proof"))[0], 3)      # never inside the site

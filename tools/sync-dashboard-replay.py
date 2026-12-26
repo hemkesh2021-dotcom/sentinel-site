@@ -1,4 +1,4 @@
-"""Embed the site replay in the standalone demo after regenerating dashboard.html."""
+"""Restore the site metadata and replay after regenerating dashboard.html."""
 from pathlib import Path
 import re
 import sys
@@ -19,7 +19,16 @@ def embed(html, tag, name, before):
 
 page = root / "dashboard.html"
 original = page.read_text()
-html = embed(original, "style", "track-replay.css", "</head>")
+metadata = """<title>Sentinel dashboard demo · Scripted camera incidents</title>
+<meta name="description" content="Explore Sentinel’s browser demo with synthetic people, doorway incidents and scripted chat. No Jetson or camera is required.">
+<link rel="canonical" href="https://hemkesh2021-dotcom.github.io/sentinel-site/dashboard.html">
+<link rel="describedby" type="text/plain" href="llms.txt">
+<!-- end site metadata -->"""
+title = r"<title>[^<]*</title>(?:.*?<!-- end site metadata -->)?"
+if len(re.findall(title, original, re.S)) != 1:
+    raise ValueError("Expected a single dashboard title")
+html = re.sub(title, lambda _: metadata, original, count=1, flags=re.S)
+html = embed(html, "style", "track-replay.css", "</head>")
 html = embed(html, "script", "track-replay.js", "<script>window.SentinelDemo && window.SentinelDemo.started();</script>")
 marker = "    started() {  // after the dashboard's own script has run\n      ready();"
 hook = """

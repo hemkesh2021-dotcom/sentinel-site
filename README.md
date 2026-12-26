@@ -4,6 +4,9 @@ The site for [Sentinel](https://github.com/hemkesh2021-dotcom/Sentinel_Surveilla
 Plain HTML, CSS and JavaScript. No framework, no build server, no analytics, and no requests to other sites. GitHub
 Pages serves this folder as it is.
 
+For the Jetson application, see [Sentinel_Surveillance](https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance).
+For site changes, start with [the contributor and agent guide](AGENTS.md).
+
 ## Preview it
 
 Run `python3 -m http.server` in this folder and open the address it prints. A server is better than opening
@@ -19,12 +22,14 @@ browser remembers it.
 | Path | What it is |
 | --- | --- |
 | `index.html` | The page. Text between `<!--release:…-->` marks is written by `tools/release.py`. Everything else is edited by hand. |
+| `llms.txt` | [Public project index](https://hemkesh2021-dotcom.github.io/sentinel-site/llms.txt) with links to the application, documentation and demos. |
+| `sitemap.xml` | The canonical public pages under `/sentinel-site/`. |
 | `dashboard.html` | The dashboard demo. Generated, self-contained, and the **Beta 1 interface**. See below. |
 | `release/release.json` | The facts about the release: tag, links, approvals, checks. One place for all of them. |
 | `release/copy.txt` | Every text that depends on the release, with its preview and its launch version side by side. |
 | `tools/release.py` | Puts the right copy into `index.html`. It refuses to announce a release that isn't complete. |
 | `tools/test_release.py` | Tests for that, on throwaway copies. |
-| `tools/sync-dashboard-replay.py` | Embeds the Track 73 replay in `dashboard.html` after it is regenerated. |
+| `tools/sync-dashboard-replay.py` | Restores the demo title, canonical URL, project index link and Track 73 replay in `dashboard.html` after regeneration. |
 | `assets/courtyard.js` | The synthetic courtyard: one scripted 72 second loop, and one model of the yard as dots and lines, in a dark and a light palette. The opening picture, the evidence plate, the chat example, the replay and the hardware sequence all draw from it. |
 | `assets/doorway.js` | The doorway walkthrough: a zone rule as a pure function, the drawing, and the zone editor. |
 | `assets/ask.js` | The scripted chat example. |

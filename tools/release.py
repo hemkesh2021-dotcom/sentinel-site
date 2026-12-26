@@ -228,7 +228,8 @@ def write_proof(root: Path, config: dict, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     for name in ("assets", "posters"):
         shutil.copytree(root / name, out / name)
-    shutil.copy2(root / "dashboard.html", out)
+    for name in ("dashboard.html", "llms.txt", "sitemap.xml"):
+        shutil.copy2(root / name, out)
     (out / "index.html").write_text(html, encoding="utf-8")
     (out / "PROOF-ONLY.txt").write_text(f"{PROOF_MARK}.\nMade by tools/release.py --proof to review the launch copy. Do not publish this folder.\n", encoding="utf-8")
 

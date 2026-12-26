@@ -1,0 +1,25 @@
+# Sentinel Surveillance
+
+> Sentinel is an open-source, local-first video monitoring project for one RTSP camera and one NVIDIA Jetson Orin Nano Super. The application repository is hemkesh2021-dotcom/Sentinel_Surveillance.
+
+Sentinel v2 uses YOLOv8n with TensorRT to detect people, ByteTrack to follow tracks, and zone rules to decide when to record a doorway incident in SQLite. Core monitoring works without face enrollment or a language model. Local visual chat is optional and support depends on the build and device configuration. Face recognition and identity retention are experimental.
+
+## Source and architecture
+
+- [Application repository](https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance): Python source, tests, installer and releases.
+- [Code map for coding agents](https://raw.githubusercontent.com/hemkesh2021-dotcom/Sentinel_Surveillance/master/AGENTS.md): Start here to locate the v2 implementation, matching tests and device-specific checks.
+- [Project overview](https://raw.githubusercontent.com/hemkesh2021-dotcom/Sentinel_Surveillance/master/README.md): Architecture, feature status and setup options.
+- [Architecture](https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/wiki/Architecture): Follow a camera frame through the local processing pipeline.
+- [Contributing](https://raw.githubusercontent.com/hemkesh2021-dotcom/Sentinel_Surveillance/master/CONTRIBUTING.md): Portable development and test commands. Start in src/sentinel/ for v2. The root Python scripts are the legacy prototype.
+
+## Releases and hardware
+
+- [Releases and prereleases](https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/releases): Match the tester archive, checksum and installation instructions to the same tag. The stable release and the newest beta can differ.
+- [Jetson setup](https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/wiki/Getting-started): Device requirements, setup and first run.
+- [Status and limitations](https://github.com/hemkesh2021-dotcom/Sentinel_Surveillance/wiki/Status-and-limitations): Measured results, outstanding checks and scope of support.
+
+## Browser demos
+
+- [Project website](https://hemkesh2021-dotcom.github.io/sentinel-site/): Current release details and a simulated doorway walkthrough.
+- [Interactive dashboard](https://hemkesh2021-dotcom.github.io/sentinel-site/dashboard.html): Scripted browser demo with synthetic data. Its interface can predate the latest release.
+- [Website source](https://github.com/hemkesh2021-dotcom/sentinel-site): Static HTML, assets and release tools for the public site.
